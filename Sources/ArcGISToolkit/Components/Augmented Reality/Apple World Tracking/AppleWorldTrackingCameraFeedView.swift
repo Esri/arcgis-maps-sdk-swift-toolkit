@@ -199,21 +199,4 @@ extension ARCamera {
     }
 }
 
-private extension TransformationMatrix {
-    /// Creates a normalized transformation matrix from a quaternion and translation.
-    static func normalized(
-        quaternion: simd_quatf,
-        translation: SIMD3<Float>
-    ) -> TransformationMatrix {
-        normalized(
-            quaternionX: Double(quaternion.vector.x),
-            quaternionY: Double(quaternion.vector.y),
-            quaternionZ: Double(quaternion.vector.z),
-            quaternionW: Double(quaternion.real),
-            translationX: Double(translation.x),
-            translationY: Double(translation.y),
-            translationZ: Double(translation.z)
-        )
-    }
-}
 #endif

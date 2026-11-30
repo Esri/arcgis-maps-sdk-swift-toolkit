@@ -16,10 +16,9 @@ import SwiftUI
 
 public extension View {
     /// Observes known interface orientation changes for a given view.
-    /// - Parameters:
-    ///   - interfaceOrientation: A binding to an interface orientation that will be updated
-    ///   when a known interface orientation change is detected. If the orientation is unknown,
-    ///   the current value is preserved.
+    /// - Parameter interfaceOrientation: A binding to an interface orientation that will be updated
+    /// when a known interface orientation change is detected. If the orientation is unknown,
+    /// the current value is preserved.
     /// - Since: 300.3
     func observingInterfaceOrientation(_ interfaceOrientation: Binding<InterfaceOrientation>) -> some View {
         let optionalOrientation = Binding<InterfaceOrientation?>(
