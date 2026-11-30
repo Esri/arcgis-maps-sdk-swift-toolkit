@@ -106,12 +106,10 @@ public struct FeatureFormView: View {
     /// - Since: 200.8
     public init(
         root: FeatureForm,
-        isPresented: Binding<Bool>? = nil,
-        customization: Customization? = nil
+        isPresented: Binding<Bool>? = nil
     ) {
         self.isPresented = isPresented
         self.rootFeatureForm = root
-        self.customization = customization
     }
     
     public var body: some View {
@@ -318,41 +316,6 @@ public struct FeatureFormView: View {
 }
 
 public extension FeatureFormView {
-    struct Customization {
-        /// The source for an attachment.
-        public enum AttachmentSource {
-            case data(Data)
-            case url(URL)
-        }
-        
-        /// Creates an feature form customization structure.
-        /// - Parameter action: The action called when the user selects an attachment to add.
-        public init(
-            addAttachmentAction: ((UTType, AttachmentSource) -> (AttachmentSource))? = nil
-        ) {
-            self.addAttachmentAction = addAttachmentAction
-        }
-        
-        /// The action initiated when the user is in the process of adding a new attachment. This allows clients access to
-        /// the attachment data prior to adding the attachment and can be used for modifying the data, such as adding a copyright
-        /// notice, watermark, or blurring personally identifying information. Because attachments can be loaded
-        /// from a file, from the user's Photo Library, or taken as an image or video from the camera, the actual data representing
-        /// that attachment can be either in the form of `Data` or an on-disk file represented by a `URL`.
-        /// Adding the attachment to `AttachmentFormElement` is still handled by the `FeatureFormView` Toolkit component.
-        /// - Parameters:
-        /// - The UTType of the attachment. This allows clients to only perform actions on specific types of attachments,
-        /// such as images, videos, audio files, etc.
-        /// - Data? - The data of the attachment.
-        /// - URL? - The URL of the file to be added.
-        /// Note: only one of `Data?` or `URL?` will be non-nil and is dependent on the source of the attachment,
-        /// such as camera, photo library, or file.
-        /// - Returns: The data or URL representing the newly modified attachment data. This should be the same UTType as the
-        /// argument to `action` and should match the the format of the type passed in, either `Data` or `URL`.
-        let addAttachmentAction: ((UTType, AttachmentSource) -> (AttachmentSource))?
-    }
-}
-
-public extension FeatureFormView {
     /// Represents events that occur during the form editing lifecycle.
     /// These events notify you when the user has performed an action within the form.
     /// - Since: 200.8
@@ -511,5 +474,43 @@ extension Logger {
     /// A logger for the feature form view.
     static var featureFormView: Logger {
         Logger(subsystem: "com.esri.ArcGISToolkit", category: "FeatureFormView")
+    }
+}
+
+extension FeatureFormView {
+    public func customization(
+        customization: Customization
+    ) -> Self {
+        var copy = self
+        copy.customization = customization
+        return copy
+    }
+}
+
+public extension FeatureFormView {
+    /// The source for an attachment.
+    enum AttachmentSource {
+        case data(Data)
+        case url(URL)
+    }
+    
+    /// A protocol for defining customization actions for a Feature Form view.
+    protocol Customization {
+        /// The action initiated when the user is in the process of adding a new attachment. This allows clients access to
+        /// the attachment data prior to adding the attachment and can be used for modifying the data, such as adding a copyright
+        /// notice, watermark, or blurring personally identifying information. Because attachments can be loaded
+        /// from a file, from the user's Photo Library, or taken as an image or video from the camera, the actual data representing
+        /// that attachment can be either in the form of `Data` or an on-disk file represented by a `URL`.
+        /// Adding the attachment to `AttachmentFormElement` is still handled by the `FeatureFormView` Toolkit component.
+        /// - Parameters:
+        /// - The UTType of the attachment. This allows clients to only perform actions on specific types of attachments,
+        /// such as images, videos, audio files, etc.
+        /// - Data? - The data of the attachment.
+        /// - URL? - The URL of the file to be added.
+        /// Note: only one of `Data?` or `URL?` will be non-nil and is dependent on the source of the attachment,
+        /// such as camera, photo library, or file.
+        /// - Returns: The data or URL representing the newly modified attachment data. This should be the same UTType as the
+        /// argument to `action` and should match the the format of the type passed in, either `Data` or `URL`.
+        var addAttachmentAction: ((UTType, AttachmentSource) async throws -> (AttachmentSource?))? { get set }
     }
 }

@@ -343,9 +343,9 @@ struct AttachmentImportMenu: View {
             case let (.some(name), .some(data), .none):
                 var customizedData: Data?
                 if let customization,
-                   let result = customization.addAttachmentAction?(
+                   let result = try? await customization.addAttachmentAction?(
                     newAttachmentImportData.contentType,
-                    FeatureFormView.Customization.AttachmentSource.data(data)
+                    FeatureFormView.AttachmentSource.data(data)
                    ) {
                     
                     if case let .data(newData) = result {
@@ -363,9 +363,9 @@ struct AttachmentImportMenu: View {
             case let (.none, .some(data), .none):
                 var customizedData: Data?
                 if let customization,
-                   let result = customization.addAttachmentAction?(
+                   let result = try? await customization.addAttachmentAction?(
                     newAttachmentImportData.contentType,
-                    FeatureFormView.Customization.AttachmentSource.data(data)
+                    FeatureFormView.AttachmentSource.data(data)
                    ) {
                     if case let .data(newData) = result {
                         customizedData = newData
@@ -383,13 +383,12 @@ struct AttachmentImportMenu: View {
                 defer { path.stopAccessingSecurityScopedResource() }
                 var customizedPath: URL?
                 if let customization,
-                   let result = customization.addAttachmentAction?(
+                   let result = try? await customization.addAttachmentAction?(
                     newAttachmentImportData.contentType,
-                    nil,
-                    path
+                    FeatureFormView.AttachmentSource.url(path)
                    ) {
-                    if result.0 != nil {
-                        customizedPath = result.1
+                    if case let .url(newURL) = result {
+                        customizedPath = newURL
                     }
                 }
                 let newPath = customizedPath ?? path
@@ -401,13 +400,12 @@ struct AttachmentImportMenu: View {
                 defer { path.stopAccessingSecurityScopedResource() }
                 var customizedPath: URL?
                 if let customization,
-                   let result = customization.addAttachmentAction?(
+                   let result = try? await customization.addAttachmentAction?(
                     newAttachmentImportData.contentType,
-                    nil,
-                    path
+                    FeatureFormView.AttachmentSource.url(path)
                    ) {
-                    if result.0 != nil {
-                        customizedPath = result.1
+                    if case let .url(newURL) = result {
+                        customizedPath = newURL
                     }
                 }
                 let newPath = customizedPath ?? path
