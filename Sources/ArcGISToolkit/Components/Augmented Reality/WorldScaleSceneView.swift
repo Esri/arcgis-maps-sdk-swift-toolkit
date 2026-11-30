@@ -162,9 +162,8 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
     /// The various ways that a world-tracking provider and camera feed can be
     /// supplied.
     private enum ProviderSource {
-        /// A built-in Apple world-tracking provider with the given
-        /// tracking mode.
-        case `default`(mode: AppleWorldTracking.Mode)
+        /// A built-in Apple world-tracking provider.
+        case `default`
         /// A caller-supplied world-tracking provider and camera feed view
         /// builder.
         case custom(Provider, cameraFeedView: (Context) -> Provider.CameraFeedView)
@@ -176,7 +175,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
     private let sceneViewBuilder: (SceneViewProxy) -> SceneView
     
     /// The state object that owns the default Apple world-tracking provider.
-    @StateObject private var defaultProviderStore = WorldScaleDefaultProviderStore()
+    @StateObject private var defaultProviderStore = WorldScaleDefaultProviderStore(mode: .worldTracking)
     
     /// The world tracking provider for this view.
     ///
@@ -188,12 +187,6 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         } else {
             defaultProviderStore.provider as! Provider
         }
-    }
-    
-    /// The tracking mode for this view or `nil` if using a custom provider.
-    var trackingMode: AppleWorldTracking.Mode? {
-        guard case let .default(mode) = providerSource else { return nil }
-        return mode
     }
     
     /// Builds the camera feed view for the provider of this view.
@@ -325,10 +318,6 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         }
         .onDisappear {
             provider.stop()
-        }
-        .onChange(of: trackingMode, initial: true) { _, newMode in
-            guard let newMode else { return }
-            defaultProviderStore.provider.mode = newMode
         }
         .onChange(of: calibration.headingCorrection) { _, newHeadingCorrection in
             // Update camera controller.
@@ -462,7 +451,8 @@ public extension WorldScaleSceneView<AppleWorldTracking> /* Deprecated */ {
         trackingMode: TrackingMode = .worldTracking,
         sceneViewBuilder: @escaping (SceneViewProxy) -> SceneView
     ) where Provider == AppleWorldTracking {
-        self.providerSource = .default(mode: trackingMode)
+        self.providerSource = .default
+        _defaultProviderStore = StateObject(wrappedValue: WorldScaleDefaultProviderStore(mode: trackingMode))
         self.clippingDistance = clippingDistance
         self.sceneViewBuilder = sceneViewBuilder
     }
@@ -576,6 +566,10 @@ public extension ARCamera {
 @available(visionOS, unavailable)
 @MainActor private final class WorldScaleDefaultProviderStore: ObservableObject {
     /// The default provider instance.
-    private(set) var provider = AppleWorldTracking(mode: .geoTracking)
+    let provider: AppleWorldTracking
+
+    init(mode: AppleWorldTracking.Mode) {
+        provider = AppleWorldTracking(mode: mode)
+    }
 }
 #endif

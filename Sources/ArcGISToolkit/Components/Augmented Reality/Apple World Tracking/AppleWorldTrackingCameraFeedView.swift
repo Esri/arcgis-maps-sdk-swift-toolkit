@@ -75,9 +75,6 @@ public struct AppleWorldTrackingCameraFeedView: View {
                     feedHandler.updateHeading(heading)
                 }
             }
-            .onChange(of: context.provider.mode) { _, _ in
-                context.provider.handleModeChange()
-            }
             .onChange(of: context.provider.isGeoTrackingActive) { _, isGeoTrackingActive in
                 context.resetLocalization()
                 feedHandler = Self.makeHandler(
