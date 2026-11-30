@@ -117,8 +117,8 @@ private extension CustomWorldTrackingCameraFeedView {
         let orientation = geospatialTransform.eastUpSouthQTarget
         let heading = CLLocation.headingFromEastUpSouthQTarget(orientation)
         
-        let fromSpatialReference = SpatialReference(wkid: WKID(4326)!, verticalWKID: WKID(115700)!)!
-        let toSpatialReference = SpatialReference(wkid: WKID(4326)!, verticalWKID: WKID(5773)!)!
+        let fromSpatialReference = SpatialReference.wgs84(verticalWKID: WKID(115700)!)!
+        let toSpatialReference = SpatialReference.wgs84(verticalWKID: WKID(5773)!)!
         
         let pointToProject = Point(
             x: geospatialTransform.coordinate.longitude,
