@@ -30,11 +30,11 @@ public struct AppleWorldTrackingCameraFeedView: View {
     private var onCameraTrackingStateChangedAction: ((ARCamera.TrackingState) -> Void)?
     /// The closure to perform when the geo tracking status changes.
     private var onGeoTrackingStatusChangedAction: ((ARGeoTrackingStatus) -> Void)?
-
+    
     @Environment(CameraWrapper.self) private var currentCameraWrapper
-
+    
     @State private var feedHandler: any AppleCameraFeedHandler
-
+    
     public init(context: WorldScaleSceneView<AppleWorldTracking>.Context) {
         self.context = context
         _feedHandler = State(
@@ -44,7 +44,7 @@ public struct AppleWorldTrackingCameraFeedView: View {
             )
         )
     }
-
+    
     public var body: some View {
         SwiftUIARView(sessionProvider: context.provider.arSessionProvider)
             .onDidUpdateFrame { _, frame in
@@ -83,7 +83,7 @@ public struct AppleWorldTrackingCameraFeedView: View {
                 )
             }
     }
-
+    
     private static func makeHandler(
         context: WorldScaleSceneView<AppleWorldTracking>.Context,
         isGeoTrackingActive: Bool
@@ -192,8 +192,8 @@ extension ARCamera {
     private var geographicYaw: Double {
         let cameraForward = SIMD3<Float>(
             -transform.columns.2.x,
-             -transform.columns.2.y,
-             -transform.columns.2.z
+            -transform.columns.2.y,
+            -transform.columns.2.z
         )
         return atan2(Double(cameraForward.x), Double(-cameraForward.z))
     }
