@@ -162,8 +162,8 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
     /// The various ways that a world-tracking provider and camera feed can be
     /// supplied.
     private enum ProviderSource {
-        /// A built-in Apple world-tracking provider.
-        case `default`
+        /// A built-in Apple world-tracking provider with the given tracking mode.
+        case `default`(mode: AppleWorldTracking.Mode)
         /// A caller-supplied world-tracking provider and camera feed view
         /// builder.
         case custom(Provider, cameraFeedView: (Context) -> Provider.CameraFeedView)
@@ -189,6 +189,12 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         }
     }
     
+    /// The tracking mode for this view or `nil` if using a custom provider.
+    var trackingMode: AppleWorldTracking.Mode? {
+        guard case let .default(mode) = providerSource else { return nil }
+        return mode
+    }
+
     /// Builds the camera feed view for the provider of this view.
     /// - Parameter sceneView: The proxy for the overlaid scene view.
     /// - Returns: The camera feed view associated with the provider.
@@ -451,7 +457,7 @@ public extension WorldScaleSceneView<AppleWorldTracking> /* Deprecated */ {
         trackingMode: TrackingMode = .worldTracking,
         sceneViewBuilder: @escaping (SceneViewProxy) -> SceneView
     ) where Provider == AppleWorldTracking {
-        self.providerSource = .default
+        self.providerSource = .default(mode: trackingMode)
         _defaultProviderStore = StateObject(wrappedValue: WorldScaleDefaultProviderStore(mode: trackingMode))
         self.clippingDistance = clippingDistance
         self.sceneViewBuilder = sceneViewBuilder
