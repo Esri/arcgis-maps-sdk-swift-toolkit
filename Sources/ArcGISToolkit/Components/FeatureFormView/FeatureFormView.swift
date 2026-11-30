@@ -503,14 +503,12 @@ public extension FeatureFormView {
         /// that attachment can be either in the form of `Data` or an on-disk file represented by a `URL`.
         /// Adding the attachment to `AttachmentFormElement` is still handled by the `FeatureFormView` Toolkit component.
         /// - Parameters:
-        /// - The UTType of the attachment. This allows clients to only perform actions on specific types of attachments,
+        /// - UTType - The UTType of the attachment. This allows clients to only perform actions on specific types of attachments,
         /// such as images, videos, audio files, etc.
-        /// - Data? - The data of the attachment.
-        /// - URL? - The URL of the file to be added.
-        /// Note: only one of `Data?` or `URL?` will be non-nil and is dependent on the source of the attachment,
-        /// such as camera, photo library, or file.
-        /// - Returns: The data or URL representing the newly modified attachment data. This should be the same UTType as the
-        /// argument to `action` and should match the the format of the type passed in, either `Data` or `URL`.
+        /// - AttachmentSource - The source of the attachment, either Data or a URL.
+        /// - Returns: The `AttachmentSource` representing the newly modified attachment data. This should be the
+        /// same UTType as the argument to `action` and should match the the format of the `AttachmentSource` passed in.
+        /// If the return value is `nil`, the original, unmodified, attachment will be used.
         var addAttachmentAction: ((UTType, AttachmentSource) async throws -> (AttachmentSource?))? { get set }
     }
 }
