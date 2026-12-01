@@ -47,7 +47,14 @@ struct CustomWorldTrackingCameraFeedView: View {
                       let earth = garFrame.earth else {
                     return
                 }
-                
+
+                guard earth.trackingState == .tracking else {
+                    if context.isLocalized {
+                        context.resetLocalization()
+                    }
+                    return
+                }
+
                 let camera = frame.camera
                 guard let pose = makeCameraPose(
                     camera: camera,
@@ -56,9 +63,7 @@ struct CustomWorldTrackingCameraFeedView: View {
                     return
                 }
                 
-                if context.isLocalized || earth.trackingState == .tracking {
-                    context.localize(to: pose, with: camera)
-                }
+                context.localize(to: pose, with: camera)
                 
                 if context.isLocalized && streetscapeGeometryEnabled {
                     updateStreetscapeGeometry(using: garFrame.streetscapeGeometries ?? [])
