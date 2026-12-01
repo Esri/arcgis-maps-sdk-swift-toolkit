@@ -36,13 +36,13 @@ protocol AppleCameraFeedHandler: AnyObject {
     func handleFrame(_ camera: ARCamera, sceneCamera: Camera?)
     /// Processes a geo-tracking status update.
     /// - Parameter status: The latest geo-tracking status.
-    func handleStatus(_ status: ARGeoTrackingStatus)
+    func handleGeoTrackingStatus(_ status: ARGeoTrackingStatus)
 }
 
 @available(macCatalyst, unavailable)
 @available(visionOS, unavailable)
 extension AppleCameraFeedHandler {
     func updateHeading(_: Double) {}
-    func handleStatus(_: ARGeoTrackingStatus) {}
+    func handleGeoTrackingStatus(_: ARGeoTrackingStatus) {}
 }
 #endif

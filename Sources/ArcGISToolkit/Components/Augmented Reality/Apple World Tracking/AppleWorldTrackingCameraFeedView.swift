@@ -33,8 +33,13 @@ public struct AppleWorldTrackingCameraFeedView: View {
     
     @Environment(CameraWrapper.self) private var currentCameraWrapper
     
+    /// The handler that processes camera and tracking updates for the active
+    /// tracking mode.
     @State private var feedHandler: any AppleCameraFeedHandler
     
+    /// Creates a camera feed view for the specified world-scale context.
+    /// - Parameter context: The context used to access provider state and
+    /// update scene localization.
     public init(context: WorldScaleSceneView<AppleWorldTracking>.Context) {
         self.context = context
         _feedHandler = State(
@@ -55,7 +60,7 @@ public struct AppleWorldTrackingCameraFeedView: View {
             }
             .onDidChangeGeoTrackingStatus { _, status in
                 guard context.provider.isGeoTrackingActive else { return }
-                feedHandler.handleStatus(status)
+                feedHandler.handleGeoTrackingStatus(status)
                 onGeoTrackingStatusChangedAction?(status)
             }
             .onCameraDidChangeTrackingState { _, newTrackingState in
@@ -84,6 +89,7 @@ public struct AppleWorldTrackingCameraFeedView: View {
             }
     }
     
+    /// Creates the feed handler for the active tracking mode.
     private static func makeHandler(
         context: WorldScaleSceneView<AppleWorldTracking>.Context,
         isGeoTrackingActive: Bool

@@ -59,7 +59,7 @@ final class GeoTrackingCameraFeedHandler: AppleCameraFeedHandler {
         }
     }
 
-    func handleStatus(_ status: ARGeoTrackingStatus) {
+    func handleGeoTrackingStatus(_ status: ARGeoTrackingStatus) {
         switch status.state {
         case .notAvailable, .initializing, .localizing:
             isLocalized = false
