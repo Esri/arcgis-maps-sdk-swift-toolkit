@@ -507,8 +507,8 @@ public extension FeatureFormView {
         /// such as images, videos, audio files, etc.
         /// - AttachmentSource - The source of the attachment, either Data or a URL.
         /// - Returns: The `AttachmentSource` representing the newly modified attachment data. This should be the
-        /// same UTType as the argument to `action` and should match the the format of the `AttachmentSource` passed in.
-        /// If the return value is `nil`, the original, unmodified, attachment will be used.
+        /// same UTType as the argument to `action` and should match the format of the `AttachmentSource` passed in.
+        /// If the return value is `nil`, the original, unmodified attachment will be used.
         var addAttachmentAction: ((UTType, AttachmentSource) async throws -> (AttachmentSource?))? { get set }
     }
 }
