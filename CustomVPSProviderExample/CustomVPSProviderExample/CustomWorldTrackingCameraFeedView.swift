@@ -64,7 +64,7 @@ struct CustomWorldTrackingCameraFeedView: View {
                 
                 context.localize(to: pose, with: camera)
                 
-                if context.isLocalized && streetscapeGeometryEnabled {
+                if streetscapeGeometryEnabled {
                     updateStreetscapeGeometry(using: garFrame.streetscapeGeometries ?? [])
                 }
             }
