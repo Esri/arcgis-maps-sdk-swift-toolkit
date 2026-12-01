@@ -104,10 +104,7 @@ public struct FeatureFormView: View {
     ///   - isPresented: A Boolean value indicating if the view is presented.
     ///   - customization: Options for customizing form behavior.
     /// - Since: 200.8
-    public init(
-        root: FeatureForm,
-        isPresented: Binding<Bool>? = nil
-    ) {
+    public init(root: FeatureForm, isPresented: Binding<Bool>? = nil) {
         self.isPresented = isPresented
         self.rootFeatureForm = root
     }
@@ -477,20 +474,12 @@ extension Logger {
     }
 }
 
-extension FeatureFormView {
-    public func customization(
-        customization: Customization
-    ) -> Self {
-        var copy = self
-        copy.customization = customization
-        return copy
-    }
-}
-
 public extension FeatureFormView {
     /// The source for an attachment.
     enum AttachmentSource {
+        /// Specifies the attachment data is stored in a Data struct.
         case data(Data)
+        /// Specifies the attachment data is stored in a file represented by a URL.
         case url(URL)
     }
     
@@ -510,5 +499,14 @@ public extension FeatureFormView {
         /// same UTType as the argument to `action` and should match the format of the `AttachmentSource` passed in.
         /// If the return value is `nil`, the original, unmodified attachment will be used.
         var addAttachmentAction: ((UTType, AttachmentSource) async throws -> (AttachmentSource?))? { get set }
+    }
+
+    /// Sets the customization actions for the view
+    /// - Parameter customization: The customization actions.
+    /// - Returns: The FeatureFormView.
+    func customization(customization: Customization) -> Self {
+        var copy = self
+        copy.customization = customization
+        return copy
     }
 }

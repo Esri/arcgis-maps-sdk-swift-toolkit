@@ -352,11 +352,10 @@ struct AttachmentImportMenu: View {
                         customizedData = newData
                     }
                 }
-                let newData = customizedData
                 uploadResult = await Result {
                     try await element.addAttachment(
                         contentType: newAttachmentImportData.contentType,
-                        data: newData ?? data,
+                        data: customizedData ?? data,
                         name: name
                     )
                 }
@@ -366,16 +365,14 @@ struct AttachmentImportMenu: View {
                    let result = try? await customization.addAttachmentAction?(
                     newAttachmentImportData.contentType,
                     FeatureFormView.AttachmentSource.data(data)
-                   ) {
-                    if case let .data(newData) = result {
-                        customizedData = newData
-                    }
+                   ),
+                   case let .data(newData) = result {
+                    customizedData = newData
                 }
-                let newData = customizedData
                 uploadResult = await Result {
                     try await element.addAttachment(
                         contentType: newAttachmentImportData.contentType,
-                        data: newData ?? data
+                        data: customizedData ?? data
                     )
                 }
             case let (.some(name), .none, .some(path)):
@@ -386,14 +383,16 @@ struct AttachmentImportMenu: View {
                    let result = try? await customization.addAttachmentAction?(
                     newAttachmentImportData.contentType,
                     FeatureFormView.AttachmentSource.url(path)
-                   ) {
-                    if case let .url(newURL) = result {
-                        customizedPath = newURL
-                    }
+                   ),
+                   case let .url(newURL) = result {
+                    customizedPath = newURL
                 }
-                let newPath = customizedPath ?? path
                 uploadResult = await Result {
-                    try await element.addAttachment(contentType: newAttachmentImportData.contentType, fileURL: newPath, name: name)
+                    try await element.addAttachment(
+                        contentType: newAttachmentImportData.contentType,
+                        fileURL: customizedPath ?? path,
+                        name: name
+                    )
                 }
             case let (.none, .none, .some(path)):
                 _ = path.startAccessingSecurityScopedResource()
@@ -403,14 +402,15 @@ struct AttachmentImportMenu: View {
                    let result = try? await customization.addAttachmentAction?(
                     newAttachmentImportData.contentType,
                     FeatureFormView.AttachmentSource.url(path)
-                   ) {
-                    if case let .url(newURL) = result {
-                        customizedPath = newURL
-                    }
+                   ),
+                   case let .url(newURL) = result {
+                    customizedPath = newURL
                 }
-                let newPath = customizedPath ?? path
                 uploadResult = await Result {
-                    try await element.addAttachment(contentType: newAttachmentImportData.contentType, fileURL: newPath)
+                    try await element.addAttachment(
+                        contentType: newAttachmentImportData.contentType,
+                        fileURL: customizedPath ?? path
+                    )
                 }
             default:
                 uploadResult = .failure(AttachmentImportError.creationFailed)
