@@ -325,6 +325,10 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         .onDisappear {
             provider.stop()
         }
+        .onChange(of: trackingMode, initial: true) { _, newMode in
+            guard let newMode else { return }
+            defaultProviderStore.provider.updateMode(newMode)
+        }
         .onChange(of: calibration.headingCorrection) { _, newHeadingCorrection in
             // Update camera controller.
             let originCamera = cameraController.originCamera
@@ -451,6 +455,7 @@ public extension WorldScaleSceneView<AppleWorldTracking> /* Deprecated */ {
     /// - Note: The provided scene view will have certain properties
     /// overridden in order to be effectively viewed in augmented reality.
     /// Properties such as the camera controller, and view drawing mode.
+    /// Changing the tracking mode updates the default provider.
     @available(*, deprecated, message: "Use 'init(provider:cameraFeedView:sceneView:)' instead.")
     init(
         clippingDistance: Double? = nil,

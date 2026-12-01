@@ -35,8 +35,8 @@ import Foundation
         case worldTracking
     }
     
-    /// The tracking mode selected when this provider was created.
-    public let mode: Mode
+    /// The current tracking mode of this provider.
+    public private(set) var mode: Mode
     
     @MainActor public let arSessionProvider = ARSessionProvider()
     
@@ -49,6 +49,8 @@ import Foundation
 
     /// Identifies the current provider start, or is nil when stopped.
     private var startID: UUID?
+    /// Identifies the latest session configuration request.
+    private var configurationID = UUID()
 
     /// Whether the selected tracking mode uses GeoTracking.
     var isGeoTrackingActive: Bool {
@@ -66,6 +68,19 @@ import Foundation
     /// - Parameter mode: The preferred tracking mode.
     @MainActor public init(mode: Mode) {
         self.mode = mode
+    }
+
+    /// Updates the provider's mode and reconfigures its running AR session.
+    @MainActor func updateMode(_ mode: Mode) {
+        guard self.mode != mode else { return }
+        self.mode = mode
+
+        guard startID != nil else { return }
+        let configurationID = UUID()
+        self.configurationID = configurationID
+        Task {
+            await updateARSession(for: mode, configurationID: configurationID)
+        }
     }
 }
 
@@ -90,13 +105,10 @@ extension AppleWorldTracking: WorldTrackingProvider {
     public func start() async {
         let startID = UUID()
         self.startID = startID
-        if mode == .preferGeoTracking {
-            let isAvailable = (try? await ARGeoTrackingConfiguration.isGeoTrackingAvailable) ?? false
-            // Discard availability results for a stopped or superseded start.
-            guard self.startID == startID else { return }
-            geoTrackingIsAvailable = isAvailable
-        }
-        runARSession()
+        let configurationID = UUID()
+        self.configurationID = configurationID
+        await updateARSession(for: mode, configurationID: configurationID)
+        guard self.startID == startID else { return }
 
         let locationManager = CLLocationManager()
         if locationManager.authorizationStatus == .notDetermined {
@@ -112,6 +124,27 @@ extension AppleWorldTracking: WorldTrackingProvider {
         } catch {
             // Do nothing.
         }
+    }
+
+    /// Checks geo-tracking availability when needed and runs the AR session
+    /// if the configuration request is still current.
+    @MainActor private func updateARSession(for mode: Mode, configurationID: UUID) async {
+        let isAvailable: Bool?
+        if mode == .preferGeoTracking {
+            isAvailable = (try? await ARGeoTrackingConfiguration.isGeoTrackingAvailable) ?? false
+        } else {
+            isAvailable = nil
+        }
+        guard startID != nil,
+              self.configurationID == configurationID,
+              self.mode == mode
+        else {
+            return
+        }
+        if let isAvailable {
+            geoTrackingIsAvailable = isAvailable
+        }
+        runARSession()
     }
 
     public func stop() {
