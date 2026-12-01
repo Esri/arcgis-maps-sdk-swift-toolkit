@@ -198,5 +198,4 @@ extension ARCamera {
         return atan2(Double(cameraForward.x), Double(-cameraForward.z))
     }
 }
-
 #endif
