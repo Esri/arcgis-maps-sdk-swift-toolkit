@@ -346,11 +346,9 @@ struct AttachmentImportMenu: View {
                    let result = try? await customization.addAttachmentAction?(
                     newAttachmentImportData.contentType,
                     FeatureFormView.AttachmentSource.data(data)
-                   ) {
-                    
-                    if case let .data(newData) = result {
-                        customizedData = newData
-                    }
+                   ),
+                   case let .data(newData) = result {
+                    customizedData = newData
                 }
                 uploadResult = await Result {
                     try await element.addAttachment(

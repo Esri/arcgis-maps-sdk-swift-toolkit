@@ -13,8 +13,8 @@
 // limitations under the License.
 
 import ArcGIS
-import UniformTypeIdentifiers
 import SwiftUI
+import UniformTypeIdentifiers
 
 internal import os
 
@@ -102,7 +102,6 @@ public struct FeatureFormView: View {
     /// - Parameters:
     ///   - root: The feature form defining the editing experience.
     ///   - isPresented: A Boolean value indicating if the view is presented.
-    ///   - customization: Options for customizing form behavior.
     /// - Since: 200.8
     public init(root: FeatureForm, isPresented: Binding<Bool>? = nil) {
         self.isPresented = isPresented
@@ -500,11 +499,11 @@ public extension FeatureFormView {
         /// If the return value is `nil`, the original, unmodified attachment will be used.
         var addAttachmentAction: ((UTType, AttachmentSource) async throws -> (AttachmentSource?))? { get set }
     }
-
-    /// Sets the customization actions for the view
+    
+    /// Sets the customization actions for the view.
     /// - Parameter customization: The customization actions.
     /// - Returns: The FeatureFormView.
-    func customization(customization: Customization) -> Self {
+    func customization(_ customization: Customization) -> Self {
         var copy = self
         copy.customization = customization
         return copy
