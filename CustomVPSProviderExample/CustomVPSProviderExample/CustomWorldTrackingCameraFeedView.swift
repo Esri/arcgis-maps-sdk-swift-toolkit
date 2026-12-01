@@ -48,12 +48,11 @@ struct CustomWorldTrackingCameraFeedView: View {
                     return
                 }
 
-                guard earth.trackingState == .tracking else {
-                    if context.isLocalized {
-                        context.resetLocalization()
-                    }
-                    return
+                let isTracking = earth.trackingState == .tracking
+                if !isTracking && context.isLocalized {
+                    context.resetLocalization()
                 }
+                guard isTracking else { return }
 
                 let camera = frame.camera
                 guard let pose = makeCameraPose(
