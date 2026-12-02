@@ -55,14 +55,14 @@ struct CustomWorldTrackingCameraFeedView: View {
                 guard isTracking else { return }
 
                 let camera = frame.camera
-                guard let pose = makeCameraPose(
+                guard let originCamera = makeOriginCamera(
                     camera: camera,
                     geospatialTransform: earth.cameraGeospatialTransform
                 ) else {
                     return
                 }
                 
-                context.localize(to: pose, with: camera)
+                context.localize(to: originCamera, with: camera)
                 
                 if streetscapeGeometryEnabled {
                     updateStreetscapeGeometry(using: garFrame.streetscapeGeometries ?? [])
@@ -102,15 +102,15 @@ extension CustomWorldTrackingCameraFeedView {
 }
 
 private extension CustomWorldTrackingCameraFeedView {
-    /// Resolves the scene camera pose from an ARCore geospatial transform.
+    /// Resolves the geographic camera from an ARCore geospatial transform.
     /// - Parameters:
     ///   - camera: The current ARKit camera.
     ///   - geospatialTransform: The ARCore frame geospatial transform data.
-    /// - Returns: The resolved camera pose, or `nil` if projection fails.
-    func makeCameraPose(
+    /// - Returns: The geographic camera, or `nil` if projection fails.
+    func makeOriginCamera(
         camera: ARCamera,
         geospatialTransform: GARGeospatialTransform?
-    ) -> WorldScaleCameraPose? {
+    ) -> Camera? {
         guard let geospatialTransform else {
             return nil
         }
@@ -146,7 +146,7 @@ private extension CustomWorldTrackingCameraFeedView {
             pitch: pitch,
             roll: roll
         )
-        return WorldScaleCameraPose(origin: originCamera)
+        return originCamera
     }
     
     /// Synchronizes the provider's streetscape geometry models with the latest

@@ -138,7 +138,7 @@ extension WorldScaleSceneView<AppleWorldTracking>.Context {
     /// - Parameters:
     ///   - location: The geographic location for the new origin.
     ///   - heading: The geographic heading, in degrees, for the new origin.
-    ///   - camera: The AR camera pose used to calculate and apply the localization offset.
+    ///   - camera: The current AR camera.
     func localize(
         to location: Location,
         heading: Double,
@@ -154,8 +154,8 @@ extension WorldScaleSceneView<AppleWorldTracking>.Context {
         )
         localize(
             to: originCamera,
-            with: camera,
-            offset: camera.localizationOffset
+            offset: camera.localizationOffset,
+            with: camera
         )
     }
 }
@@ -163,7 +163,7 @@ extension WorldScaleSceneView<AppleWorldTracking>.Context {
 @available(macCatalyst, unavailable)
 @available(visionOS, unavailable)
 extension ARCamera {
-    /// The compass heading represented by this camera pose.
+    /// The compass heading represented by this camera.
     /// - Returns: The camera heading in degrees in the range [0, 360).
     var geographicHeading: Double {
         let degrees = geographicYaw * 180 / .pi
@@ -171,8 +171,8 @@ extension ARCamera {
         return normalized < 0 ? normalized + 360 : normalized
     }
     
-    /// The transform that rebases AR poses relative to this camera's position
-    /// and yaw at localization.
+    /// The transform that rebases subsequent camera poses relative to this
+    /// camera's position and yaw at localization.
     var localizationOffset: TransformationMatrix {
         let inverseYaw = simd_quatf(
             angle: Float(-geographicYaw),
@@ -191,7 +191,7 @@ extension ARCamera {
         return .identity.subtracting(localizationTransform)
     }
     
-    /// The camera yaw in radians in compass-aligned AR world space.
+    /// The yaw of this camera in radians in compass-aligned AR world space.
     private var geographicYaw: Double {
         let cameraForward = SIMD3<Float>(
             -transform.columns.2.x,

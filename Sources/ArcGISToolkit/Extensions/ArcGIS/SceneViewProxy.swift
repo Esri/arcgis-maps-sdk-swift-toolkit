@@ -19,13 +19,14 @@ import Foundation
 import SwiftUI
 
 public extension SceneViewProxy {
-    /// Updates the scene view's camera for a given augmented reality camera.
+    /// Updates the scene view's camera using a supplied `ARCamera`.
     /// - Parameters:
     ///   - camera: The current AR camera.
     ///   - cameraController: The current camera controller assigned to the
     ///   scene view.
     ///   - orientation: The interface orientation.
-    ///   - initialTransformation: A transformation applied before the AR camera pose.
+    ///   - initialTransformation: A transform applied to the supplied
+    ///     `ARCamera`'s pose before setting the scene camera.
     func updateCamera(
         camera: ARCamera,
         cameraController: TransformationMatrixCameraController,
@@ -60,12 +61,13 @@ public extension SceneViewProxy {
 }
 
 extension ARCamera {
-    /// Creates a transformation matrix for this camera frame.
+    /// Creates a transformation matrix for this `ARCamera`'s pose.
     /// - Parameters:
     ///   - orientation: The interface orientation.
-    ///   - originOffset: A transform applied before the camera pose.
-    /// - Returns: The camera frame transformation, combined with the optional
-    ///   origin offset.
+    ///   - originOffset: A transform applied to this `ARCamera`'s pose before
+    ///     setting the scene camera.
+    /// - Returns: The transformation for this `ARCamera`'s pose, including the
+    ///   optional origin offset.
     func transformationMatrix(
         for orientation: InterfaceOrientation,
         originOffset: TransformationMatrix? = nil
