@@ -27,7 +27,8 @@ import ArcGIS
 @available(macCatalyst, unavailable)
 @available(visionOS, unavailable)
 public struct WorldScaleCameraPose {
-    /// The geographic camera at the pose's origin.
+    /// The geographic camera at the pose's origin. The scene
+    /// applies its current calibration when localizing.
     public let origin: Camera
     /// The AR camera pose for the frame being localized, expressed relative to
     /// the geographic origin camera.
@@ -36,6 +37,7 @@ public struct WorldScaleCameraPose {
     /// Creates a world-scale camera pose.
     /// - Parameters:
     ///   - origin: The geographic camera at the pose's origin.
+    ///     The scene applies its current calibration when localizing.
     ///   - transform: The AR camera pose for the frame being
     ///     localized, expressed relative to the geographic origin camera. Use
     ///     the identity transformation when the pose is at the origin.

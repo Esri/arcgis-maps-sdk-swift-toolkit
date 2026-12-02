@@ -138,14 +138,11 @@ private extension CustomWorldTrackingCameraFeedView {
             return nil
         }
         
-        let correctedAltitude = (projectedLocation.z ?? 0) + context.calibration.totalElevationCorrection
-        let correctedHeading = heading + context.calibration.totalHeadingCorrection
-        
         let originCamera = Camera(
             latitude: projectedLocation.y,
             longitude: projectedLocation.x,
-            altitude: correctedAltitude,
-            heading: correctedHeading,
+            altitude: projectedLocation.z ?? 0,
+            heading: heading,
             pitch: 90 + pitch,
             roll: 90 + roll
         )

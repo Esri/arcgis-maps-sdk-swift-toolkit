@@ -144,14 +144,11 @@ extension WorldScaleSceneView<AppleWorldTracking>.Context {
         heading: Double,
         camera: ARCamera
     ) {
-        let correctedAltitude = (location.position.z ?? 0) + calibration.totalElevationCorrection
-        let correctedHeading = heading + calibration.totalHeadingCorrection
-        
         let originCamera = Camera(
             latitude: location.position.y,
             longitude: location.position.x,
-            altitude: correctedAltitude,
-            heading: correctedHeading,
+            altitude: location.position.z ?? 0,
+            heading: heading,
             pitch: 90,
             roll: 0
         )

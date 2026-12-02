@@ -52,6 +52,8 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         @Binding public var isLocalized: Bool
         /// The transform offset established at the current localization.
         @Binding private var localizationOffset: TransformationMatrix?
+        /// The geographic camera at the current localization.
+        @Binding private var localizationOrigin: Camera?
         
         /// Creates a context for the current world-scale scene state.
         /// - Parameters:
@@ -64,6 +66,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         ///   - isCoaching: Whether coaching UI is active.
         ///   - isLocalized: The binding for localization state.
         ///   - localizationOffset: The binding for the localization transform.
+        ///   - localizationOrigin: The binding for the localization origin camera.
         init(
             calibration: Calibration,
             sceneView: SceneViewProxy,
@@ -73,7 +76,8 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
             isCalibrating: Binding<Bool>,
             isCoaching: Binding<Bool>,
             isLocalized: Binding<Bool>,
-            localizationOffset: Binding<TransformationMatrix?>
+            localizationOffset: Binding<TransformationMatrix?>,
+            localizationOrigin: Binding<Camera?>
         ) {
             self.calibration = calibration
             self.sceneView = sceneView
@@ -84,6 +88,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
             self.isCoachingBinding = isCoaching
             _isLocalized = isLocalized
             _localizationOffset = localizationOffset
+            _localizationOrigin = localizationOrigin
         }
         
         /// Applies the current AR camera pose relative to the localized origin.
@@ -103,13 +108,15 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         
         /// Establishes or updates localization using a provider-resolved pose
         /// for the supplied AR camera frame. The toolkit derives the offset
-        /// between the provider's pose and AR tracking space, then applies it
+        /// between the provider's pose and AR tracking space, applies the
+        /// current calibration to the pose's origin, then applies the offset
         /// to subsequent camera frames.
         ///
         /// Call this again to apply a revised pose. Each call replaces the
         /// previous localization without requiring a reset.
         /// - Parameters:
-        ///   - pose: The resolved pose of the camera in the supplied frame.
+        ///   - pose: The uncalibrated resolved pose of the camera in the
+        ///     supplied frame.
         ///   - camera: The AR camera from the same frame used to resolve the
         ///     pose, providing the session pose and lens intrinsics.
         /// - Since: 300.3
@@ -122,7 +129,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
                 .subtracting(cameraTransformation)
             localizationOffset = pose.transform
                 .adding(inverseCameraTransformation)
-            cameraController.originCamera = pose.origin
+            setOriginCamera(pose.origin)
             cameraController.transformationMatrix = pose.transform
             sceneView.setFieldOfView(
                 for: camera,
@@ -137,7 +144,8 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         /// Call this again to update the origin or localization transformation.
         /// Each call replaces the previous localization without requiring a reset.
         /// - Parameters:
-        ///   - origin: The geographic camera at the localization origin.
+        ///   - origin: The uncalibrated geographic camera at the localization
+        ///     origin.
         ///   - camera: The AR camera from the frame used to resolve the origin
         ///     and localization transformation, providing the current pose and
         ///     lens intrinsics.
@@ -145,8 +153,9 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         ///     space with the geographic origin. It is composed with the
         ///     supplied and subsequent AR camera poses. Unlike
         ///     `WorldScaleCameraPose.transform`, it is not the current camera
-        ///     pose relative to the origin. Defaults to the identity
-        ///     transformation.
+        ///     pose relative to the origin. The view applies its current
+        ///     calibration to the origin, not to this offset. Defaults to the
+        ///     identity transformation.
         /// - Since: 300.3
         public func localize(
             to origin: Camera,
@@ -154,7 +163,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
             offset: TransformationMatrix = .identity
         ) {
             self.localizationOffset = offset
-            cameraController.originCamera = origin
+            setOriginCamera(origin)
             updateCamera(from: camera)
             isLocalized = true
         }
@@ -163,7 +172,18 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         /// - Since: 300.3
         public func resetLocalization() {
             localizationOffset = nil
+            localizationOrigin = nil
             isLocalized = false
+        }
+
+        /// Stores the localization origin and applies the current calibration.
+        /// - Parameter origin: The geographic camera at the localization origin.
+        private func setOriginCamera(_ origin: Camera) {
+            localizationOrigin = origin
+            cameraController.originCamera = calibratedOriginCamera(
+                from: origin,
+                calibration: calibration
+            )
         }
     }
     
@@ -217,7 +237,8 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
                 isCalibrating: $isCalibrating,
                 isCoaching: $isCoaching,
                 isLocalized: $isLocalized,
-                localizationOffset: $localizationOffset
+                localizationOffset: $localizationOffset,
+                localizationOrigin: $localizationOrigin
             )
             return cameraFeedView(context)
         } else {
@@ -230,7 +251,8 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
                 isCalibrating: $isCalibrating,
                 isCoaching: $isCoaching,
                 isLocalized: $isLocalized,
-                localizationOffset: $localizationOffset
+                localizationOffset: $localizationOffset,
+                localizationOrigin: $localizationOrigin
             )
             return AppleWorldTrackingCameraFeedView(context: context)
                 .onCameraTrackingStateChanged { newTrackingState in
@@ -273,6 +295,8 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
     @State private var interfaceOrientation: InterfaceOrientation = .portrait
     /// The offset that rebases camera poses at the current localization.
     @State private var localizationOffset: TransformationMatrix?
+    /// The geographic camera at the current localization.
+    @State private var localizationOrigin: Camera?
     /// The camera controller for this scene view.
     @State private var cameraController = TransformationMatrixCameraController()
     
@@ -320,6 +344,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
                     }
                     .onCoachingOverlayRequestSessionReset { _ in
                         localizationOffset = nil
+                        localizationOrigin = nil
                         isLocalized = false
                         provider.reset()
                     }
@@ -337,19 +362,11 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
             guard let newMode else { return }
             defaultProviderStore.provider.updateMode(newMode)
         }
-        .onChange(of: calibration.headingCorrection) { _, newHeadingCorrection in
-            // Update camera controller.
-            let originCamera = cameraController.originCamera
-            cameraController.originCamera = originCamera.rotatedTo(
-                heading: originCamera.heading + newHeadingCorrection,
-                pitch: originCamera.pitch,
-                roll: originCamera.roll
-            )
+        .onChange(of: calibration.totalHeadingCorrection) { _, _ in
+            applyCalibration()
         }
-        .onChange(of: calibration.elevationCorrection) { _, newElevationCorrection in
-            // Update camera controller.
-            cameraController.originCamera = cameraController.originCamera
-                .elevated(by: newElevationCorrection)
+        .onChange(of: calibration.totalElevationCorrection) { _, _ in
+            applyCalibration()
         }
         .onChange(of: clippingDistance, initial: true) {
             cameraController.clippingDistance = clippingDistance
@@ -525,6 +542,32 @@ private extension WorldScaleSceneView {
         // Create a camera from transformationMatrix and return its location.
         return Camera(transformationMatrix: scenePointMatrix).location
     }
+
+    /// Reapplies the current calibration to the stored localization origin.
+    func applyCalibration() {
+        guard isLocalized, let localizationOrigin else { return }
+        cameraController.originCamera = calibratedOriginCamera(
+            from: localizationOrigin,
+            calibration: calibration
+        )
+    }
+}
+
+/// Returns the localization origin adjusted by the supplied calibration.
+/// - Parameters:
+///   - originCamera: The geographic camera at the localization origin.
+///   - calibration: The calibration corrections to apply.
+private func calibratedOriginCamera(
+    from originCamera: Camera,
+    calibration: Calibration
+) -> Camera {
+    originCamera
+        .rotatedTo(
+            heading: originCamera.heading + calibration.totalHeadingCorrection,
+            pitch: originCamera.pitch,
+            roll: originCamera.roll
+        )
+        .elevated(by: calibration.totalElevationCorrection)
 }
 
 public extension ARCamera {
