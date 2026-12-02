@@ -158,7 +158,7 @@ extension WorldScaleSceneView<AppleWorldTracking>.Context {
         localize(
             to: originCamera,
             with: camera,
-            localizationTransformation: camera.localizationOffset
+            offset: camera.localizationOffset
         )
     }
 }

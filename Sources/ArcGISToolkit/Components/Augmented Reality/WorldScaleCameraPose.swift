@@ -15,36 +15,37 @@
 #if os(iOS)
 import ArcGIS
 
-/// A provider-resolved camera pose for a world-scale scene, represented by a
-/// geographic origin camera and a transform from that origin to the current
-/// AR camera pose.
+/// A provider-resolved AR camera pose for a world-scale scene, defined relative
+/// to a geographic origin camera.
 ///
-/// - Note: The pose is treated as fully resolved; the toolkit does not apply
-///   interface-orientation corrections to it. Use
-///   `ARCamera.pitchAndRoll(for:)` when deriving pitch and roll
-///   from an AR camera.
+/// - Note: The transform must use the coordinate and orientation convention
+///   expected for the corresponding AR camera frame. The toolkit does not
+///   apply interface-orientation corrections to it. Use
+///   `ARCamera.pitchAndRoll(for:)` when deriving pitch and roll from an AR
+///   camera.
 /// - Since: 300.3
 @available(macCatalyst, unavailable)
 @available(visionOS, unavailable)
 public struct WorldScaleCameraPose {
     /// The geographic camera at the pose's origin.
-    public let originCamera: Camera
-    /// The transformation from the origin camera to the current AR camera pose.
-    public let transformationMatrix: TransformationMatrix
+    public let origin: Camera
+    /// The AR camera pose for the frame being localized, expressed relative to
+    /// the geographic origin camera.
+    public let transform: TransformationMatrix
 
     /// Creates a world-scale camera pose.
     /// - Parameters:
-    ///   - originCamera: The geographic camera at the pose's origin.
-    ///   - transformationMatrix: The transformation from the origin camera
-    ///     to the current AR camera pose. Defaults to the identity
-    ///     transformation.
+    ///   - origin: The geographic camera at the pose's origin.
+    ///   - transform: The AR camera pose for the frame being
+    ///     localized, expressed relative to the geographic origin camera. Use
+    ///     the identity transformation when the pose is at the origin.
     /// - Since: 300.3
     public init(
-        originCamera: Camera,
-        transformationMatrix: TransformationMatrix = .identity
+        origin: Camera,
+        transform: TransformationMatrix = .identity
     ) {
-        self.originCamera = originCamera
-        self.transformationMatrix = transformationMatrix
+        self.origin = origin
+        self.transform = transform
     }
 }
 #endif

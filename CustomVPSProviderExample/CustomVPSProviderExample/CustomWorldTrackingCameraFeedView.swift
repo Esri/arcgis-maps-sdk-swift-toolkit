@@ -149,7 +149,7 @@ private extension CustomWorldTrackingCameraFeedView {
             pitch: 90 + pitch,
             roll: 90 + roll
         )
-        return WorldScaleCameraPose(originCamera: originCamera)
+        return WorldScaleCameraPose(origin: originCamera)
     }
     
     /// Synchronizes the provider's streetscape geometry models with the latest
