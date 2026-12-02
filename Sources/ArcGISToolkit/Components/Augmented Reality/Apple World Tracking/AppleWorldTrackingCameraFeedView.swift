@@ -187,7 +187,7 @@ extension ARCamera {
             transform.columns.3.z
         )
         let localizationTransform = TransformationMatrix.normalized(
-            quaternion: inverseYaw,
+            rotation: inverseYaw,
             translation: cameraPosition
         )
         

@@ -16,21 +16,21 @@ import ArcGIS
 import simd
 
 public extension TransformationMatrix {
-    /// Creates a normalized transformation matrix from a quaternion and translation.
+    /// Creates a normalized transformation matrix from a rotation and translation.
     /// - Parameters:
-    ///   - quaternion: The rotation quaternion.
+    ///   - rotation: The rotation represented as a quaternion.
     ///   - translation: The translation vector.
     /// - Returns: The normalized transformation matrix.
     /// - Since: 300.3
     static func normalized(
-        quaternion: simd_quatf,
+        rotation: simd_quatf,
         translation: SIMD3<Float>
     ) -> TransformationMatrix {
         normalized(
-            quaternionX: Double(quaternion.vector.x),
-            quaternionY: Double(quaternion.vector.y),
-            quaternionZ: Double(quaternion.vector.z),
-            quaternionW: Double(quaternion.real),
+            quaternionX: Double(rotation.vector.x),
+            quaternionY: Double(rotation.vector.y),
+            quaternionZ: Double(rotation.vector.z),
+            quaternionW: Double(rotation.real),
             translationX: Double(translation.x),
             translationY: Double(translation.y),
             translationZ: Double(translation.z)
