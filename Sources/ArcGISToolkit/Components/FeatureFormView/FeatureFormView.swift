@@ -497,7 +497,7 @@ public extension FeatureFormView {
         /// - Returns: The `AttachmentSource` representing the newly modified attachment data. This should be the
         /// same UTType as the argument to `addAttachmentAction` and should match the format of the
         /// `AttachmentSource` passed in. If the return value is `nil`, the original, unmodified attachment will be used.
-        var addAttachmentAction: ((UTType, AttachmentSource) async throws -> (AttachmentSource?))? { get set }
+        func addAttachment(UTType, AttachmentSource) async throws -> AttachmentSource?
     }
     
     /// Sets the customization actions for the view.
