@@ -144,19 +144,18 @@ extension WorldScaleSceneView<AppleWorldTracking>.Context {
         heading: Double,
         camera: ARCamera
     ) {
+        let (pitch, roll) = camera.pitchAndRoll(
+            for: interfaceOrientation
+        )
         let originCamera = Camera(
             latitude: location.position.y,
             longitude: location.position.x,
             altitude: location.position.z ?? 0,
             heading: heading,
-            pitch: 90,
-            roll: 0
+            pitch: pitch,
+            roll: roll
         )
-        localize(
-            to: originCamera,
-            offset: camera.localizationOffset,
-            with: camera
-        )
+        localize(to: originCamera, with: camera)
     }
 }
 
@@ -169,26 +168,6 @@ extension ARCamera {
         let degrees = geographicYaw * 180 / .pi
         let normalized = degrees.truncatingRemainder(dividingBy: 360)
         return normalized < 0 ? normalized + 360 : normalized
-    }
-    
-    /// The transform that rebases subsequent camera poses relative to this
-    /// camera's position and yaw at localization.
-    var localizationOffset: TransformationMatrix {
-        let inverseYaw = simd_quatf(
-            angle: Float(-geographicYaw),
-            axis: SIMD3<Float>(0, 1, 0)
-        )
-        let cameraPosition = SIMD3<Float>(
-            transform.columns.3.x,
-            transform.columns.3.y,
-            transform.columns.3.z
-        )
-        let localizationTransform = TransformationMatrix.normalized(
-            rotation: inverseYaw,
-            translation: cameraPosition
-        )
-        
-        return .identity.subtracting(localizationTransform)
     }
     
     /// The yaw of this camera in radians in compass-aligned AR world space.
