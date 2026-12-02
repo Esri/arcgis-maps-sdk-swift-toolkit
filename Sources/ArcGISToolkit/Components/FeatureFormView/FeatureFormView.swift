@@ -112,8 +112,8 @@ public struct FeatureFormView: View {
         if let rootFeatureForm {
             NavigationStack(path: $featureFormViewModel.navigationPath) {
                 EmbeddedFeatureFormView(form: rootFeatureForm)
-                // Refresh the navigation stack's root view when the root
-                // feature form changes.
+                    // Refresh the navigation stack's root view when the root
+                    // feature form changes.
                     .id(ObjectIdentifier(rootFeatureForm))
                     .navigationDestination(for: NavigationPathItem.self) { itemType in
                         switch itemType {
@@ -490,7 +490,7 @@ public extension FeatureFormView {
         /// from a file, from the user's Photo Library, or taken as an image or video from the camera, the actual data representing
         /// that attachment can be either in the form of `Data` or an on-disk file represented by a `URL`.
         /// Adding the attachment to `AttachmentFormElement` is still handled by the `FeatureFormView` Toolkit component.
-        /// - Parameters:
+        ///
         /// - UTType - The UTType of the attachment. This allows clients to only perform actions on specific types of attachments,
         /// such as images, videos, audio files, etc.
         /// - AttachmentSource - The source of the attachment, either Data or a URL.
@@ -502,7 +502,6 @@ public extension FeatureFormView {
     
     /// Sets the customization actions for the view.
     /// - Parameter customization: The customization actions.
-    /// - Returns: The FeatureFormView.
     func customization(_ customization: Customization) -> Self {
         var copy = self
         copy.customization = customization
