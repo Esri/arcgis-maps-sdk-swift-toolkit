@@ -115,8 +115,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         /// Call this again to apply a revised pose. Each call replaces the
         /// previous localization without requiring a reset.
         /// - Parameters:
-        ///   - pose: The uncalibrated resolved pose of the camera in the
-        ///     supplied frame.
+        ///   - pose: The resolved pose of the camera in the supplied frame.
         ///   - camera: The AR camera from the same frame used to resolve the
         ///     pose, providing the session pose and lens intrinsics.
         /// - Since: 300.3
@@ -144,11 +143,11 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         /// Call this again to update the origin or localization transformation.
         /// Each call replaces the previous localization without requiring a reset.
         /// - Parameters:
-        ///   - origin: The uncalibrated geographic camera at the localization
-        ///     origin.
-        ///   - camera: The AR camera from the frame used to resolve the origin
-        ///     and localization transformation, providing the current pose and
-        ///     lens intrinsics.
+        ///   - origin: The geographic camera at the localization origin.
+        ///   - camera: The AR camera frame to apply immediately. The scene
+        ///     applies the offset to its pose and uses its lens intrinsics to
+        ///     set the field of view. This can be a later frame than the one
+        ///     used to resolve the origin and compute the offset.
         ///   - offset: The provider-computed transform that aligns AR tracking
         ///     space with the geographic origin. It is composed with the
         ///     supplied and subsequent AR camera poses. Unlike
