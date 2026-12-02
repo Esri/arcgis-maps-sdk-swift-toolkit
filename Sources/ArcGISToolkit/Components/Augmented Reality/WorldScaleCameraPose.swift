@@ -15,7 +15,9 @@
 #if os(iOS)
 import ArcGIS
 
-/// A provider-resolved camera pose for a world-scale scene.
+/// A provider-resolved camera pose for a world-scale scene, represented by a
+/// geographic origin camera and a transform from that origin to the current
+/// AR camera pose.
 ///
 /// - Note: The pose is treated as fully resolved; the toolkit does not apply
 ///   interface-orientation corrections to it. Use
@@ -27,14 +29,15 @@ import ArcGIS
 public struct WorldScaleCameraPose {
     /// The geographic camera at the pose's origin.
     public let originCamera: Camera
-    /// The transformation from the origin camera to the current camera.
+    /// The transformation from the origin camera to the current AR camera pose.
     public let transformationMatrix: TransformationMatrix
 
     /// Creates a world-scale camera pose.
     /// - Parameters:
     ///   - originCamera: The geographic camera at the pose's origin.
     ///   - transformationMatrix: The transformation from the origin camera
-    ///     to the current camera. Defaults to the identity transformation.
+    ///     to the current AR camera pose. Defaults to the identity
+    ///     transformation.
     /// - Since: 300.3
     public init(
         originCamera: Camera,

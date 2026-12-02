@@ -107,8 +107,8 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         /// previous localization without requiring a reset.
         /// - Parameters:
         ///   - pose: The resolved camera pose to apply.
-        ///   - camera: The corresponding AR camera providing the session pose
-        ///     and lens intrinsics.
+        ///   - camera: The AR camera from the same frame used to resolve the
+        ///     pose, providing the session pose and lens intrinsics.
         /// - Since: 300.3
         public func localize(
             to pose: WorldScaleCameraPose,
@@ -135,8 +135,9 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         /// Each call replaces the previous localization without requiring a reset.
         /// - Parameters:
         ///   - originCamera: The geographic camera at the localization origin.
-        ///   - camera: The AR camera frame providing the current pose and lens
-        ///     intrinsics.
+        ///   - camera: The AR camera from the frame used to resolve the origin
+        ///     and localization transformation, providing the current pose and
+        ///     lens intrinsics.
         ///   - localizationTransformation: A provider-computed transform to apply
         ///     before subsequent AR camera poses.
         /// - Since: 300.3
