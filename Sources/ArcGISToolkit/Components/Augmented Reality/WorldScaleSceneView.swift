@@ -131,8 +131,8 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
             isLocalized = true
         }
         
-        /// Establishes a geographic origin and applies the current AR camera
-        /// pose relative to it.
+        /// Establishes a geographic origin and aligns AR tracking space to it
+        /// using a provider-computed offset.
         ///
         /// Call this again to update the origin or localization transformation.
         /// Each call replaces the previous localization without requiring a reset.
@@ -141,9 +141,12 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         ///   - camera: The AR camera from the frame used to resolve the origin
         ///     and localization transformation, providing the current pose and
         ///     lens intrinsics.
-        ///   - offset: The provider-computed transform offset to apply before
-        ///     subsequent AR camera poses, associated with the supplied camera
-        ///     frame. Defaults to the identity transformation.
+        ///   - offset: The provider-computed transform that aligns AR tracking
+        ///     space with the geographic origin. It is composed with the
+        ///     supplied and subsequent AR camera poses. Unlike
+        ///     `WorldScaleCameraPose.transform`, it is not the current camera
+        ///     pose relative to the origin. Defaults to the identity
+        ///     transformation.
         /// - Since: 300.3
         public func localize(
             to origin: Camera,
