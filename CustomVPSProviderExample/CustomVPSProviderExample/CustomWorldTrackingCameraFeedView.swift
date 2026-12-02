@@ -143,8 +143,8 @@ private extension CustomWorldTrackingCameraFeedView {
             longitude: projectedLocation.x,
             altitude: projectedLocation.z ?? 0,
             heading: heading,
-            pitch: 90 + pitch,
-            roll: 90 + roll
+            pitch: pitch,
+            roll: roll
         )
         return WorldScaleCameraPose(origin: originCamera)
     }

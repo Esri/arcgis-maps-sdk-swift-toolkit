@@ -570,9 +570,10 @@ private func calibratedOriginCamera(
 }
 
 public extension ARCamera {
-    /// Returns this camera's pitch and roll adjusted for an interface orientation.
+    /// Returns pitch and roll values for an ArcGIS camera, adjusted for an
+    /// interface orientation.
     /// - Parameter orientation: The interface orientation used to interpret the camera transform.
-    /// - Returns: The camera's pitch and roll in degrees.
+    /// - Returns: The pitch and roll in degrees using ArcGIS camera conventions.
     /// - Since: 300.3
     @available(macCatalyst, unavailable)
     @available(visionOS, unavailable)
@@ -588,11 +589,11 @@ public extension ARCamera {
         let pitch = atan2(
             forward.y,
             hypot(forward.x, forward.z)
-        ) * 180 / .pi
+        ) * 180 / .pi + 90
         let roll = atan2(
             Double(transform.columns.0.y),
             Double(transform.columns.1.y)
-        ) * 180 / .pi
+        ) * 180 / .pi + 90
         return (pitch, roll)
     }
     
