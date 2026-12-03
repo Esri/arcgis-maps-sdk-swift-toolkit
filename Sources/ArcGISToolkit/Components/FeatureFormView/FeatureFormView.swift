@@ -491,9 +491,10 @@ public extension FeatureFormView {
         /// that attachment can be either in the form of `Data` or an on-disk file represented by a `URL`.
         /// Adding the attachment to `AttachmentFormElement` is still handled by the `FeatureFormView` Toolkit component.
         ///
-        /// - utType - The UTType of the attachment. This allows clients to only perform actions on specific types of attachments,
-        /// such as images, videos, audio files, etc.
-        /// - source - The source of the attachment, either Data or a URL.
+        /// - Parameters:
+        ///   - utType: The UTType of the attachment. This allows clients to only perform actions on
+        ///   specific types of attachments, such as images, videos, audio files, etc.
+        ///   - source: The source of the attachment, either Data or a URL.
         /// - Returns: The `AttachmentSource` representing the newly modified attachment data. This should be the
         /// same UTType as the argument to `addAttachmentAction` and should match the format of the
         /// `AttachmentSource` passed in. If the return value is `nil`, the original unmodified attachment will be used.
