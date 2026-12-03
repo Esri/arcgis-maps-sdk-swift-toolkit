@@ -19,6 +19,7 @@ import Combine
 import SwiftUI
 
 /// A scene view that provides an augmented reality world scale experience.
+/// - Since: 300.1
 @available(macCatalyst, unavailable)
 @available(visionOS, unavailable)
 public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
@@ -26,6 +27,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
     ///
     /// This context is provided to camera feed builders so they can access
     /// calibration, scene, tracking provider, and localization state.
+    /// - Since: 300.1
     public struct Context {
         /// The current calibration applied to the AR experience.
         public let calibration: Calibration
