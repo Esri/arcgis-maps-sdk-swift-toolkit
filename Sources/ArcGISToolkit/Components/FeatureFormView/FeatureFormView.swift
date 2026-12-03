@@ -483,7 +483,7 @@ public extension FeatureFormView {
     }
     
     /// A protocol for defining customization actions for a Feature Form view.
-    protocol Customization {
+    protocol Customization : Sendable {
         /// The custom method called when the user is in the process of adding a new attachment. This allows clients access to
         /// the attachment data prior to adding the attachment and can be used for modifying the data, such as adding a copyright
         /// notice, watermark, or blurring personally identifying information. Because attachments can be loaded
@@ -497,15 +497,14 @@ public extension FeatureFormView {
         /// - Returns: The `AttachmentSource` representing the newly modified attachment data. This should be the
         /// same UTType as the argument to `addAttachmentAction` and should match the format of the
         /// `AttachmentSource` passed in. If the return value is `nil`, the original unmodified attachment will be used.
-        @MainActor
         func addAttachment(
             utType: UTType,
             source: AttachmentSource
         ) async throws -> AttachmentSource?
     }
     
-    /// Sets the customization actions for the view.
-    /// - Parameter customization: The customization actions.
+    /// Sets the customization object for the view.
+    /// - Parameter customization: The customization object.
     func customization(_ customization: Customization) -> Self {
         var copy = self
         copy.customization = customization
