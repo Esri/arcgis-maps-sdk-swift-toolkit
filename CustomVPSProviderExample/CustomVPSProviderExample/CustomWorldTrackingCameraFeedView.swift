@@ -114,9 +114,7 @@ private extension CustomWorldTrackingCameraFeedView {
         guard let geospatialTransform else {
             return nil
         }
-        let (pitch, roll) = camera.pitchAndRoll(
-            for: context.interfaceOrientation
-        )
+        let (pitch, roll) = context.pitchAndRoll(for: camera)
         
         let orientation = geospatialTransform.eastUpSouthQTarget
         let heading = CLLocation.headingFromEastUpSouthQTarget(orientation)

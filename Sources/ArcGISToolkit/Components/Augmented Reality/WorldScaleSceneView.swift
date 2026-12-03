@@ -105,6 +105,17 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
                 orientation: interfaceOrientation
             )
         }
+
+        /// Returns the pitch and roll of an AR camera for the current interface
+        /// orientation.
+        /// - Parameter camera: The AR camera to convert.
+        /// - Returns: The pitch and roll in degrees using ArcGIS camera conventions.
+        /// - Since: 300.3
+        public func pitchAndRoll(
+            for camera: ARCamera
+        ) -> (pitch: Double, roll: Double) {
+            camera.pitchAndRoll(for: interfaceOrientation)
+        }
         
         /// Establishes or updates localization by treating the supplied
         /// `ARCamera` pose as the geographic origin. The scene derives the
@@ -565,7 +576,7 @@ private func calibratedOriginCamera(
         .elevated(by: calibration.totalElevationCorrection)
 }
 
-public extension ARCamera {
+extension ARCamera {
     /// Returns pitch and roll values for an ArcGIS camera, adjusted for an
     /// interface orientation.
     /// - Parameter orientation: The interface orientation used to interpret the camera transform.

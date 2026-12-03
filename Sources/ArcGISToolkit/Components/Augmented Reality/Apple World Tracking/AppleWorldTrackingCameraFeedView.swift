@@ -144,9 +144,7 @@ extension WorldScaleSceneView<AppleWorldTracking>.Context {
         heading: Double,
         camera: ARCamera
     ) {
-        let (pitch, roll) = camera.pitchAndRoll(
-            for: interfaceOrientation
-        )
+        let (pitch, roll) = pitchAndRoll(for: camera)
         let originCamera = Camera(
             latitude: location.position.y,
             longitude: location.position.x,
