@@ -33,7 +33,7 @@ public extension SceneViewProxy {
         orientation: InterfaceOrientation,
         initialTransformation: TransformationMatrix? = nil
     ) {
-        cameraController.transformationMatrix = camera.transformationMatrix(
+        cameraController.transformationMatrix = camera.sceneCameraTransform(
             for: orientation,
             originOffset: initialTransformation
         )
@@ -61,14 +61,14 @@ public extension SceneViewProxy {
 }
 
 extension ARCamera {
-    /// Creates a transformation matrix for this `ARCamera`'s pose.
+    /// Creates a scene camera transform from this `ARCamera`'s pose.
     /// - Parameters:
     ///   - orientation: The interface orientation.
     ///   - originOffset: A transform applied to this `ARCamera`'s pose before
     ///     setting the scene camera.
-    /// - Returns: The transformation for this `ARCamera`'s pose, including the
-    ///   optional origin offset.
-    func transformationMatrix(
+    /// - Returns: The scene camera transform, including the optional origin
+    ///   offset.
+    func sceneCameraTransform(
         for orientation: InterfaceOrientation,
         originOffset: TransformationMatrix? = nil
     ) -> TransformationMatrix {

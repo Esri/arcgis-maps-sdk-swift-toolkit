@@ -96,7 +96,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         /// - Parameter camera: The current AR camera.
         /// - Since: 300.3
         public func updateCamera(from camera: ARCamera) {
-            cameraController.transformationMatrix = camera.transformationMatrix(
+            cameraController.transformationMatrix = camera.sceneCameraTransform(
                 for: interfaceOrientation,
                 originOffset: localizationOffset
             )
@@ -136,9 +136,8 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
             to origin: Camera,
             with camera: ARCamera
         ) {
-            let cameraTransformation = camera.transformationMatrix(for: interfaceOrientation)
-            let offset = TransformationMatrix.identity
-                .subtracting(cameraTransformation)
+            let cameraTransform = camera.sceneCameraTransform(for: interfaceOrientation)
+            let offset = TransformationMatrix.identity.subtracting(cameraTransform)
             localize(to: origin, offset: offset, with: camera)
         }
         
@@ -169,7 +168,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
             with camera: ARCamera
         ) {
             self.localizationOffset = offset
-            setOriginCamera(origin)
+            setLocalizationOrigin(origin)
             updateCamera(from: camera)
             isLocalized = true
         }
@@ -184,7 +183,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
 
         /// Stores the localization origin and applies the current calibration.
         /// - Parameter origin: The geographic camera at the localization origin.
-        private func setOriginCamera(_ origin: Camera) {
+        private func setLocalizationOrigin(_ origin: Camera) {
             localizationOrigin = origin
             cameraController.originCamera = calibratedOriginCamera(
                 from: origin,
