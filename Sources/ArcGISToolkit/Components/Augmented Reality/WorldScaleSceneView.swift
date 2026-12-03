@@ -112,8 +112,11 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         /// subsequent `ARCamera` poses.
         ///
         /// Call this again to update the origin. Each call replaces the
-        /// previous localization without requiring a reset. Use the overload
-        /// with `offset` when the provider has already computed the alignment.
+        /// previous localization without requiring a reset.
+        ///
+        /// Use this overload when the supplied `ARCamera`'s full pose is the
+        /// pose you want at the geographic origin. Set `origin`'s heading,
+        /// pitch, and roll to that pose, and pass the same `ARCamera` here.
         /// - Parameters:
         ///   - origin: The geographic camera at the localization origin.
         ///   - camera: The current AR camera.
@@ -133,6 +136,10 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         ///
         /// Call this again to update the origin or localization transformation.
         /// Each call replaces the previous localization without requiring a reset.
+        ///
+        /// Use this overload when the provider computes its own transform to
+        /// align AR tracking space with `origin`, rather than deriving the
+        /// alignment from the supplied `ARCamera`'s full pose.
         /// - Parameters:
         ///   - origin: The geographic camera at the localization origin.
         ///   - offset: The provider-computed transform that aligns AR tracking
