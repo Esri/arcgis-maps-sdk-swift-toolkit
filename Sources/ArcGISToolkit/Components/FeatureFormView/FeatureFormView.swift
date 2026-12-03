@@ -484,20 +484,24 @@ public extension FeatureFormView {
     
     /// A protocol for defining customization actions for a Feature Form view.
     protocol Customization {
-        /// The custom action when the user is in the process of adding a new attachment. This allows clients access to
+        /// The custom method called when the user is in the process of adding a new attachment. This allows clients access to
         /// the attachment data prior to adding the attachment and can be used for modifying the data, such as adding a copyright
         /// notice, watermark, or blurring personally identifying information. Because attachments can be loaded
         /// from a file, from the user's Photo Library, or taken as an image or video from the camera, the actual data representing
         /// that attachment can be either in the form of `Data` or an on-disk file represented by a `URL`.
         /// Adding the attachment to `AttachmentFormElement` is still handled by the `FeatureFormView` Toolkit component.
         ///
-        /// - UTType - The UTType of the attachment. This allows clients to only perform actions on specific types of attachments,
+        /// - utType - The UTType of the attachment. This allows clients to only perform actions on specific types of attachments,
         /// such as images, videos, audio files, etc.
-        /// - AttachmentSource - The source of the attachment, either Data or a URL.
+        /// - source - The source of the attachment, either Data or a URL.
         /// - Returns: The `AttachmentSource` representing the newly modified attachment data. This should be the
         /// same UTType as the argument to `addAttachmentAction` and should match the format of the
-        /// `AttachmentSource` passed in. If the return value is `nil`, the original, unmodified attachment will be used.
-        func addAttachment(UTType, AttachmentSource) async throws -> AttachmentSource?
+        /// `AttachmentSource` passed in. If the return value is `nil`, the original unmodified attachment will be used.
+        @MainActor
+        func addAttachment(
+            utType: UTType,
+            source: AttachmentSource
+        ) async throws -> AttachmentSource?
     }
     
     /// Sets the customization actions for the view.
