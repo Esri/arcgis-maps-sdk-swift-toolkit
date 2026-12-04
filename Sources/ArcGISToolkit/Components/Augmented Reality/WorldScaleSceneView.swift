@@ -157,6 +157,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
     ///   provider.
     ///   - sceneView: A closure that builds the scene view. The provided scene
     ///   view will be modified as necessary for viewing in augmented reality.
+    /// - Since: 300.1
     public init(
         provider: Provider,
         cameraFeedView: @escaping (_ context: Context) -> Provider.CameraFeedView,
