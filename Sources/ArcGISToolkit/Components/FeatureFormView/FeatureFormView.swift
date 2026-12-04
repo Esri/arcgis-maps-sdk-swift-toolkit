@@ -512,3 +512,12 @@ public extension FeatureFormView {
         return copy
     }
 }
+
+extension FeatureFormView.Customization {
+    public func addAttachment(
+        utType: UTType,
+        source: FeatureFormView.AttachmentSource
+    ) async throws -> FeatureFormView.AttachmentSource? {
+        return source
+    }
+}
