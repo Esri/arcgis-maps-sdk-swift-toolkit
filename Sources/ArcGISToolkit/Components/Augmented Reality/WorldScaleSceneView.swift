@@ -120,7 +120,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         /// Establishes or refreshes the geographic origin using a point and
         /// marks the scene as localized.
         /// - Parameters:
-        ///   - location: The WGS 84 point for the new origin.
+        ///   - location: The point for the new origin.
         ///   - heading: The geographic heading, in degrees, for the new origin.
         ///   - camera: The current AR camera.
         /// - Since: 300.3
@@ -131,9 +131,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         ) {
             let (pitch, roll) = pitchAndRoll(for: camera)
             let originCamera = Camera(
-                latitude: location.y,
-                longitude: location.x,
-                altitude: location.z ?? 0,
+                location: location,
                 heading: heading,
                 pitch: pitch,
                 roll: roll
