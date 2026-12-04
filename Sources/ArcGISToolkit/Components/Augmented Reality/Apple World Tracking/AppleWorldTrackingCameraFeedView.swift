@@ -132,33 +132,6 @@ public extension AppleWorldTrackingCameraFeedView {
 
 @available(macCatalyst, unavailable)
 @available(visionOS, unavailable)
-extension WorldScaleSceneView<AppleWorldTracking>.Context {
-    /// Establishes or refreshes the geographic origin and marks the scene as
-    /// localized.
-    /// - Parameters:
-    ///   - location: The geographic location for the new origin.
-    ///   - heading: The geographic heading, in degrees, for the new origin.
-    ///   - camera: The current AR camera.
-    func localize(
-        to location: Location,
-        heading: Double,
-        camera: ARCamera
-    ) {
-        let (pitch, roll) = pitchAndRoll(for: camera)
-        let originCamera = Camera(
-            latitude: location.position.y,
-            longitude: location.position.x,
-            altitude: location.position.z ?? 0,
-            heading: heading,
-            pitch: pitch,
-            roll: roll
-        )
-        localize(to: originCamera, with: camera)
-    }
-}
-
-@available(macCatalyst, unavailable)
-@available(visionOS, unavailable)
 extension ARCamera {
     /// The compass heading represented by this camera.
     /// - Returns: The camera heading in degrees in the range [0, 360).

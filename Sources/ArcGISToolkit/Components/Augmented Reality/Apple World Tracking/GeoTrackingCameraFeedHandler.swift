@@ -50,7 +50,7 @@ final class GeoTrackingCameraFeedHandler: AppleCameraFeedHandler {
            let currentLocation,
            let currentHeading {
             context.localize(
-                to: currentLocation,
+                to: currentLocation.position,
                 heading: currentHeading,
                 camera: camera
             )

@@ -55,14 +55,20 @@ struct CustomWorldTrackingCameraFeedView: View {
                 guard isTracking else { return }
 
                 let camera = frame.camera
-                guard let originCamera = makeOriginCamera(
-                    camera: camera,
-                    geospatialTransform: earth.cameraGeospatialTransform
-                ) else {
+                guard let geospatialTransform = earth.cameraGeospatialTransform,
+                      let originLocation = makeOriginLocation(
+                        geospatialTransform: geospatialTransform
+                      ) else {
                     return
                 }
-                
-                context.localize(to: originCamera, with: camera)
+                let heading = CLLocation.headingFromEastUpSouthQTarget(
+                    geospatialTransform.eastUpSouthQTarget
+                )
+                context.localize(
+                    to: originLocation,
+                    heading: heading,
+                    camera: camera
+                )
                 
                 if streetscapeGeometryEnabled {
                     updateStreetscapeGeometry(using: garFrame.streetscapeGeometries ?? [])
@@ -102,23 +108,12 @@ extension CustomWorldTrackingCameraFeedView {
 }
 
 private extension CustomWorldTrackingCameraFeedView {
-    /// Resolves the geographic camera from an ARCore geospatial transform.
-    /// - Parameters:
-    ///   - camera: The current ARKit camera.
-    ///   - geospatialTransform: The ARCore frame geospatial transform data.
-    /// - Returns: The geographic camera, or `nil` if projection fails.
-    func makeOriginCamera(
-        camera: ARCamera,
-        geospatialTransform: GARGeospatialTransform?
-    ) -> Camera? {
-        guard let geospatialTransform else {
-            return nil
-        }
-        let (pitch, roll) = context.pitchAndRoll(for: camera)
-        
-        let orientation = geospatialTransform.eastUpSouthQTarget
-        let heading = CLLocation.headingFromEastUpSouthQTarget(orientation)
-        
+    /// Projects the ARCore geospatial position to WGS 84.
+    /// - Parameter geospatialTransform: The ARCore frame geospatial transform.
+    /// - Returns: The projected location, or `nil` if projection fails.
+    func makeOriginLocation(
+        geospatialTransform: GARGeospatialTransform
+    ) -> Point? {
         let fromSpatialReference = SpatialReference.wgs84(verticalWKID: WKID(115700)!)!
         let toSpatialReference = SpatialReference.wgs84(verticalWKID: WKID(5773)!)!
         
@@ -135,16 +130,7 @@ private extension CustomWorldTrackingCameraFeedView {
         ) else {
             return nil
         }
-        
-        let originCamera = Camera(
-            latitude: projectedLocation.y,
-            longitude: projectedLocation.x,
-            altitude: projectedLocation.z ?? 0,
-            heading: heading,
-            pitch: pitch,
-            roll: roll
-        )
-        return originCamera
+        return projectedLocation
     }
     
     /// Synchronizes the provider's streetscape geometry models with the latest

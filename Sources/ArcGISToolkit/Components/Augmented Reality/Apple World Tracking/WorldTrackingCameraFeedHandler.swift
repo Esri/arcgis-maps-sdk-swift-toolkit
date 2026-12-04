@@ -48,7 +48,7 @@ final class WorldTrackingCameraFeedHandler: AppleCameraFeedHandler {
     func handleFrame(_ camera: ARCamera, sceneCamera _: Camera?) {
         if let location = pendingReanchorLocation.take() {
             context.localize(
-                to: location,
+                to: location.position,
                 heading: camera.geographicHeading,
                 camera: camera
             )
