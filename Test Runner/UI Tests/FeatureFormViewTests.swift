@@ -2166,6 +2166,7 @@ final class FeatureFormViewTests: XCTestCase {
         attachFileButton.assertExistence()
         choosePhotoOrVideoButton.assertExistence()
         takePhotoOrVideoButton.assertExistenceAndTap()
+        providePermission()
         shutterButton.assertExistenceAndTap()
         usePhotoButton.assertExistenceAndTap()
         addAttachmentButton.assertExistenceAndTap()
