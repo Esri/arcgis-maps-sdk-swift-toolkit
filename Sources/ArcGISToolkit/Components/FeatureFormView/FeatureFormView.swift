@@ -498,6 +498,7 @@ public extension FeatureFormView {
         /// - Returns: The `AttachmentSource` representing the newly modified attachment data. This should be the
         /// same UTType as the argument to `addAttachmentAction` and should match the format of the
         /// `AttachmentSource` passed in. If the return value is `nil`, the original unmodified attachment will be used.
+        /// If this method throws, an error will be displayed in the feature form stating the attachment can't be added.
         func addAttachment(
             utType: UTType,
             source: AttachmentSource
