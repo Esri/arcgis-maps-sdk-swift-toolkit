@@ -17,7 +17,6 @@ import ArcGISToolkit
 import ARCore
 import ARCoreGeospatial
 import ARKit
-import CoreLocation
 import RealityKit
 import SwiftUI
 
@@ -56,17 +55,12 @@ struct CustomWorldTrackingCameraFeedView: View {
 
                 let camera = frame.camera
                 guard let geospatialTransform = earth.cameraGeospatialTransform,
-                      let originLocation = makeOriginLocation(
-                        geospatialTransform: geospatialTransform
-                      ) else {
+                      let originLocation = geospatialTransform.projectedLocation else {
                     return
                 }
-                let heading = CLLocation.headingFromEastUpSouthQTarget(
-                    geospatialTransform.eastUpSouthQTarget
-                )
                 context.localize(
                     to: originLocation,
-                    heading: heading,
+                    heading: geospatialTransform.geographicHeading,
                     camera: camera
                 )
                 
@@ -108,31 +102,6 @@ extension CustomWorldTrackingCameraFeedView {
 }
 
 private extension CustomWorldTrackingCameraFeedView {
-    /// Projects the ARCore geospatial position to WGS 84.
-    /// - Parameter geospatialTransform: The ARCore frame geospatial transform.
-    /// - Returns: The projected location, or `nil` if projection fails.
-    func makeOriginLocation(
-        geospatialTransform: GARGeospatialTransform
-    ) -> Point? {
-        let fromSpatialReference = SpatialReference.wgs84(verticalWKID: WKID(115700)!)!
-        let toSpatialReference = SpatialReference.wgs84(verticalWKID: WKID(5773)!)!
-        
-        let pointToProject = Point(
-            x: geospatialTransform.coordinate.longitude,
-            y: geospatialTransform.coordinate.latitude,
-            z: geospatialTransform.altitude,
-            spatialReference: fromSpatialReference
-        )
-        
-        guard let projectedLocation = GeometryEngine.project(
-            pointToProject,
-            into: toSpatialReference
-        ) else {
-            return nil
-        }
-        return projectedLocation
-    }
-    
     /// Synchronizes the provider's streetscape geometry models with the latest
     /// ARCore streetscape geometry collection.
     ///
@@ -175,12 +144,25 @@ private extension CustomWorldTrackingCameraFeedView {
     }
 }
 
-private extension CLLocation {
-    /// Converts an East-Up-South orientation quaternion into a compass heading
-    /// in degrees.
-    /// - Parameter q: The orientation quaternion in the EUS coordinate frame.
-    /// - Returns: A heading normalized to the range `0..<360`.
-    static func headingFromEastUpSouthQTarget(_ q: simd_quatf) -> Double {
+private extension GARGeospatialTransform {
+    /// Projects the ARCore geospatial position to WGS 84.
+    var projectedLocation: Point? {
+        let fromSpatialReference = SpatialReference.wgs84(verticalWKID: WKID(115700)!)!
+        let toSpatialReference = SpatialReference.wgs84(verticalWKID: WKID(5773)!)!
+
+        let point = Point(
+            x: coordinate.longitude,
+            y: coordinate.latitude,
+            z: altitude,
+            spatialReference: fromSpatialReference
+        )
+
+        return GeometryEngine.project(point, into: toSpatialReference)
+    }
+
+    /// The compass heading represented by the ARCore orientation.
+    var geographicHeading: Double {
+        let q = eastUpSouthQTarget
         let forwardTarget = SIMD3<Float>(0, 0, -1)
         let forwardEUS = q.act(forwardTarget)
         let headingRad = atan2(
