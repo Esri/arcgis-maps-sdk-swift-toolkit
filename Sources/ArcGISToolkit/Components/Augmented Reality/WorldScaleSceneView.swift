@@ -93,6 +93,12 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         
         /// Applies the pose and lens intrinsics from an `ARCamera` relative to
         /// the localized origin.
+        ///
+        /// After localization, call this for frames that do not provide a new
+        /// geographic localization. This preserves the existing geographic
+        /// origin and alignment; it does not establish localization.
+        /// A call to `localize` also updates the camera, so you do not need to
+        /// call this separately for the same frame.
         /// - Parameter camera: The current AR camera.
         /// - Since: 300.3
         public func updateCamera(from camera: ARCamera) {
@@ -119,6 +125,16 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         
         /// Establishes or refreshes the geographic origin using a point and
         /// marks the scene as localized.
+        ///
+        /// Use this overload when the provider supplies a geographic position
+        /// and heading for the supplied AR camera. Pitch and roll are derived
+        /// from that camera, adjusted for the interface orientation.
+        ///
+        /// Call this when a new geographic localization is available, including
+        /// on every frame if the provider continuously supplies updated
+        /// localizations. Each call replaces the previous alignment and updates
+        /// the camera. For frames without a new geographic localization, use
+        /// `updateCamera(from:)`.
         /// - Parameters:
         ///   - location: The point for the new origin.
         ///   - heading: The geographic heading, in degrees, for the new origin.
@@ -145,7 +161,9 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         /// subsequent `ARCamera` poses.
         ///
         /// Call this again to update the origin. Each call replaces the
-        /// previous localization without requiring a reset.
+        /// previous localization without requiring a reset and updates the
+        /// camera. For frames without a new geographic localization, use
+        /// `updateCamera(from:)`.
         ///
         /// Use this overload when the supplied `ARCamera`'s full pose is the
         /// pose you want at the geographic origin. Set `origin`'s heading,
@@ -168,6 +186,8 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         ///
         /// Call this again to update the origin or localization transformation.
         /// Each call replaces the previous localization without requiring a reset.
+        /// It also updates the camera. For frames without a new geographic
+        /// localization, use `updateCamera(from:)` to retain the current alignment.
         ///
         /// Use this overload when the provider computes its own transform to
         /// align AR tracking space with `origin`, rather than deriving the
