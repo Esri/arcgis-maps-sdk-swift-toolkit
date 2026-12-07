@@ -22,10 +22,12 @@ import Foundation
 
 /// A world-tracking provider that supports system-provided geo tracking and
 /// world tracking.
+/// - Since: 300.1
 @available(macCatalyst, unavailable)
 @available(visionOS, unavailable)
 @Observable public final class AppleWorldTracking {
     /// The type of tracking configuration used by the view.
+    /// - Since: 300.1
     public enum Mode: CaseIterable, Equatable, Sendable {
         /// If geo-tracking is unavailable, fall back to world-tracking.
         case preferGeoTracking

@@ -19,6 +19,7 @@ import RealityKit
 import SwiftUI
 
 /// A type that provides AR world-tracking behavior.
+/// - Since: 300.1
 @available(macCatalyst, unavailable)
 @available(visionOS, unavailable)
 public protocol WorldTrackingProvider {

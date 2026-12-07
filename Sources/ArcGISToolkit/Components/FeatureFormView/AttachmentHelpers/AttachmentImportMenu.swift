@@ -39,6 +39,9 @@ struct AttachmentImportMenu: View {
         self.onAdd = onAdd
     }
     
+    /// The feature form view customization options.
+    @Environment(\.customization) var customization
+    
     /// Performs camera authorization request handling.
     @State private var cameraRequester = CameraRequester()
     
@@ -186,6 +189,7 @@ struct AttachmentImportMenu: View {
             Image(systemName: "photo.on.rectangle")
         }
     }
+    
     private func attachFileButton() -> Button<some View> {
         Button {
             fileImporterIsPresented = true
@@ -337,24 +341,90 @@ struct AttachmentImportMenu: View {
             let uploadResult: Result<FormAttachment, Error>
             switch (newAttachmentImportData.fileName, newAttachmentImportData.data, newAttachmentImportData.filePath) {
             case let (.some(name), .some(data), .none):
-                uploadResult = await Result {
-                    try await element.addAttachment(contentType: newAttachmentImportData.contentType, data: data, name: name)
+                var customizedData: Data?
+                do {
+                    if let customization,
+                       let result = try await customization.addAttachment(
+                        utType: newAttachmentImportData.contentType,
+                        source: FeatureFormView.AttachmentSource.data(data)
+                       ),
+                       case let .data(newData) = result {
+                        customizedData = newData
+                    }
+                    uploadResult = await Result {
+                        try await element.addAttachment(
+                            contentType: newAttachmentImportData.contentType,
+                            data: customizedData ?? data,
+                            name: name
+                        )
+                    }
+                } catch {
+                    uploadResult = .failure(error)
                 }
             case let (.none, .some(data), .none):
-                uploadResult = await Result {
-                    try await element.addAttachment(contentType: newAttachmentImportData.contentType, data: data)
+                var customizedData: Data?
+                do {
+                    if let customization,
+                       let result = try await customization.addAttachment(
+                        utType: newAttachmentImportData.contentType,
+                        source: FeatureFormView.AttachmentSource.data(data)
+                       ),
+                       case let .data(newData) = result {
+                        customizedData = newData
+                    }
+                    uploadResult = await Result {
+                        try await element.addAttachment(
+                            contentType: newAttachmentImportData.contentType,
+                            data: customizedData ?? data
+                        )
+                    }
+                } catch {
+                    uploadResult = .failure(error)
                 }
             case let (.some(name), .none, .some(path)):
                 _ = path.startAccessingSecurityScopedResource()
                 defer { path.stopAccessingSecurityScopedResource() }
-                uploadResult = await Result {
-                    try await element.addAttachment(contentType: newAttachmentImportData.contentType, fileURL: path, name: name)
+                var customizedPath: URL?
+                do {
+                    if let customization,
+                       let result = try await customization.addAttachment(
+                        utType: newAttachmentImportData.contentType,
+                        source: FeatureFormView.AttachmentSource.url(path)
+                       ),
+                       case let .url(newURL) = result {
+                        customizedPath = newURL
+                    }
+                    uploadResult = await Result {
+                        try await element.addAttachment(
+                            contentType: newAttachmentImportData.contentType,
+                            fileURL: customizedPath ?? path,
+                            name: name
+                        )
+                    }
+                } catch {
+                    uploadResult = .failure(error)
                 }
             case let (.none, .none, .some(path)):
                 _ = path.startAccessingSecurityScopedResource()
                 defer { path.stopAccessingSecurityScopedResource() }
-                uploadResult = await Result {
-                    try await element.addAttachment(contentType: newAttachmentImportData.contentType, fileURL: path)
+                var customizedPath: URL?
+                do {
+                    if let customization,
+                       let result = try await customization.addAttachment(
+                        utType: newAttachmentImportData.contentType,
+                        source: FeatureFormView.AttachmentSource.url(path)
+                       ),
+                       case let .url(newURL) = result {
+                        customizedPath = newURL
+                    }
+                    uploadResult = await Result {
+                        try await element.addAttachment(
+                            contentType: newAttachmentImportData.contentType,
+                            fileURL: customizedPath ?? path
+                        )
+                    }
+                } catch {
+                    uploadResult = .failure(error)
                 }
             default:
                 uploadResult = .failure(AttachmentImportError.creationFailed)
