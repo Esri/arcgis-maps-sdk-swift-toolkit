@@ -46,13 +46,13 @@ struct CustomWorldTrackingCameraFeedView: View {
                       let earth = garFrame.earth else {
                     return
                 }
-
+                
                 let isTracking = earth.trackingState == .tracking
                 if !isTracking && context.isLocalized {
                     context.resetLocalization()
                 }
                 guard isTracking else { return }
-
+                
                 let camera = frame.camera
                 guard let geospatialTransform = earth.cameraGeospatialTransform,
                       let originLocation = geospatialTransform.projectedLocation else {
@@ -149,17 +149,17 @@ private extension GARGeospatialTransform {
     var projectedLocation: Point? {
         let fromSpatialReference = SpatialReference.wgs84(verticalWKID: WKID(115700)!)!
         let toSpatialReference = SpatialReference.wgs84(verticalWKID: WKID(5773)!)!
-
+        
         let point = Point(
             x: coordinate.longitude,
             y: coordinate.latitude,
             z: altitude,
             spatialReference: fromSpatialReference
         )
-
+        
         return GeometryEngine.project(point, into: toSpatialReference)
     }
-
+    
     /// The compass heading represented by the ARCore orientation.
     var geographicHeading: Double {
         let q = eastUpSouthQTarget

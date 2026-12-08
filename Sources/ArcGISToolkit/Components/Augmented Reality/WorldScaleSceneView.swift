@@ -113,7 +113,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
                 orientation: interfaceOrientation
             )
         }
-
+        
         /// Returns the pitch and roll of an AR camera for the current interface
         /// orientation.
         /// - Parameter camera: The AR camera to convert.
@@ -156,7 +156,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
             )
             localize(to: originCamera, with: camera)
         }
-
+        
         /// Establishes or updates localization by treating the supplied
         /// `ARCamera` pose as the geographic origin. The scene derives the
         /// offset needed to place this pose at the origin and applies it to
@@ -224,7 +224,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
             localizationOrigin = nil
             isLocalized = false
         }
-
+        
         /// Stores the localization origin and applies the current calibration.
         /// - Parameter origin: The geographic camera at the localization origin.
         private func setLocalizationOrigin(_ origin: Camera) {
@@ -271,7 +271,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         guard case let .default(mode) = providerSource else { return nil }
         return mode
     }
-
+    
     /// Builds the camera feed view for the provider of this view.
     /// - Parameter sceneView: The proxy for the overlaid scene view.
     /// - Returns: The camera feed view associated with the provider.
@@ -592,7 +592,7 @@ private extension WorldScaleSceneView {
         // Create a camera from transformationMatrix and return its location.
         return Camera(transformationMatrix: scenePointMatrix).location
     }
-
+    
     /// Reapplies the current calibration to the stored localization origin.
     func applyCalibration() {
         guard isLocalized, let localizationOrigin else { return }
@@ -680,7 +680,7 @@ extension ARCamera {
 @MainActor private final class WorldScaleDefaultProviderStore: ObservableObject {
     /// The default provider instance.
     let provider: AppleWorldTracking
-
+    
     init(mode: AppleWorldTracking.Mode) {
         provider = AppleWorldTracking(mode: mode)
     }

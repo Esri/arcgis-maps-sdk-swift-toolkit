@@ -24,27 +24,27 @@ import Foundation
 final class WorldTrackingCameraFeedHandler: AppleCameraFeedHandler {
     /// The world-scale scene context.
     private let context: WorldScaleSceneView<AppleWorldTracking>.Context
-
+    
     /// The maximum age in seconds for a location used to re-anchor the scene.
     private var maxLocationAge: Double { 10 }
     /// The distance in meters that triggers a new camera anchor.
     private var reanchorDistanceThreshold: Double { 2 }
-
+    
     /// The latest location used to determine whether to re-anchor.
     private var currentLocation: Location?
     /// A location to use for re-anchoring on the next camera frame.
     private var pendingReanchorLocation: Location?
-
+    
     /// Creates a handler for the given world-scale scene context.
     init(context: WorldScaleSceneView<AppleWorldTracking>.Context) {
         self.context = context
     }
-
+    
     func updateLocation(_ location: Location, sceneCamera: Camera?) {
         currentLocation = location
         queueReanchorIfNeeded(for: location, sceneCamera: sceneCamera)
     }
-
+    
     func handleFrame(_ camera: ARCamera, sceneCamera _: Camera?) {
         if let location = pendingReanchorLocation.take() {
             context.localize(
@@ -56,7 +56,7 @@ final class WorldTrackingCameraFeedHandler: AppleCameraFeedHandler {
             context.updateCamera(from: camera)
         }
     }
-
+    
     /// Queues a camera re-anchor when the location changes significantly.
     /// - Parameter location: The location data source update to consider.
     private func queueReanchorIfNeeded(for location: Location, sceneCamera: Camera?) {
@@ -68,10 +68,10 @@ final class WorldTrackingCameraFeedHandler: AppleCameraFeedHandler {
               !context.isLocalized || !context.isCalibrating else {
             return
         }
-
+        
         pendingReanchorLocation = location
     }
-
+    
     /// Determines whether the scene camera has deviated far enough to re-anchor.
     private func shouldReanchor(sceneCamera: Camera?) -> Bool {
         guard let sceneCamera, let currentLocation,

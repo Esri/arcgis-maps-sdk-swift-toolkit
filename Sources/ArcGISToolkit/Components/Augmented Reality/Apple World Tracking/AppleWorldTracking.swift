@@ -48,12 +48,12 @@ import Foundation
     /// A Boolean value indicating whether geo-tracking is currently available
     /// on this device and location.
     private var geoTrackingIsAvailable = false
-
+    
     /// Identifies the current provider start, or is nil when stopped.
     private var startID: UUID?
     /// Identifies the latest session configuration request.
     private var configurationID = UUID()
-
+    
     /// Whether the selected tracking mode uses GeoTracking.
     var isGeoTrackingActive: Bool {
         switch mode {
@@ -71,13 +71,13 @@ import Foundation
     @MainActor public init(mode: Mode) {
         self.mode = mode
     }
-
+    
     /// Updates the provider's mode and reconfigures its running AR session.
     /// - Parameter mode: The tracking mode to use.
     @MainActor func updateMode(_ mode: Mode) {
         guard mode != self.mode else { return }
         self.mode = mode
-
+        
         guard startID != nil else { return }
         let configurationID = UUID()
         self.configurationID = configurationID
@@ -96,7 +96,7 @@ extension AppleWorldTracking: WorldTrackingProvider {
         if isGeoTrackingActive {
             return ARGeoTrackingConfiguration()
         }
-
+        
         let configuration = ARWorldTrackingConfiguration()
         // Set world alignment to 'gravityAndHeading' so the world-tracking
         // configuration uses geographic location from the device. Geo-
@@ -112,7 +112,7 @@ extension AppleWorldTracking: WorldTrackingProvider {
         self.configurationID = configurationID
         await updateARSession(for: mode, configurationID: configurationID)
         guard self.startID == startID else { return }
-
+        
         let locationManager = CLLocationManager()
         if locationManager.authorizationStatus == .notDetermined {
             locationManager.requestWhenInUseAuthorization()
@@ -128,7 +128,7 @@ extension AppleWorldTracking: WorldTrackingProvider {
             // Do nothing.
         }
     }
-
+    
     /// Checks geo-tracking availability when needed and runs the AR session
     /// if the configuration request is still current.
     /// - Parameters:
@@ -150,7 +150,7 @@ extension AppleWorldTracking: WorldTrackingProvider {
         }
         runARSession()
     }
-
+    
     public func stop() {
         startID = nil
         pauseARSession()
