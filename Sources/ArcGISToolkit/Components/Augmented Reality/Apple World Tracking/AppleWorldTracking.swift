@@ -75,7 +75,7 @@ import Foundation
     /// Updates the provider's mode and reconfigures its running AR session.
     /// - Parameter mode: The tracking mode to use.
     @MainActor func updateMode(_ mode: Mode) {
-        guard self.mode != mode else { return }
+        guard mode != self.mode else { return }
         self.mode = mode
 
         guard startID != nil else { return }
@@ -135,16 +135,14 @@ extension AppleWorldTracking: WorldTrackingProvider {
     ///   - mode: The tracking mode to use.
     ///   - configurationID: The ID for the AR session configuration.
     @MainActor private func updateARSession(for mode: Mode, configurationID: UUID) async {
-        let isAvailable: Bool?
-        if mode == .preferGeoTracking {
-            isAvailable = (try? await ARGeoTrackingConfiguration.isGeoTrackingAvailable) ?? false
+        let isAvailable: Bool? if mode == .preferGeoTracking {
+            (try? await ARGeoTrackingConfiguration.isGeoTrackingAvailable) ?? false
         } else {
-            isAvailable = nil
+            nil
         }
         guard startID != nil,
               self.configurationID == configurationID,
-              self.mode == mode
-        else {
+              self.mode == mode else {
             return
         }
         if let isAvailable {

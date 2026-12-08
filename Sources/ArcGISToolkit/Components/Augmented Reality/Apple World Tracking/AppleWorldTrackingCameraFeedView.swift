@@ -145,9 +145,9 @@ extension ARCamera {
     /// The yaw of this camera in radians in compass-aligned AR world space.
     private var geographicYaw: Double {
         let cameraForward = SIMD3<Float>(
-            -transform.columns.2.x,
-            -transform.columns.2.y,
-            -transform.columns.2.z
+            x: -transform.columns.2.x,
+            y: -transform.columns.2.y,
+            z: -transform.columns.2.z
         )
         return atan2(Double(cameraForward.x), Double(-cameraForward.z))
     }
