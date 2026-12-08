@@ -75,13 +75,12 @@ extension ARCamera {
         let transform = transform(for: orientation)
         let quaternion = simd_quatf(transform)
         let cameraTransformation = TransformationMatrix.normalized(
-            quaternionX: Double(quaternion.vector.x),
-            quaternionY: Double(quaternion.vector.y),
-            quaternionZ: Double(quaternion.vector.z),
-            quaternionW: Double(quaternion.vector.w),
-            translationX: Double(transform.columns.3.x),
-            translationY: Double(transform.columns.3.y),
-            translationZ: Double(transform.columns.3.z)
+            rotation: quaternion,
+            translation: SIMD3<Float>(
+                transform.columns.3.x,
+                transform.columns.3.y,
+                transform.columns.3.z
+            )
         )
         return originOffset.map { $0.adding(cameraTransformation) }
         ?? cameraTransformation

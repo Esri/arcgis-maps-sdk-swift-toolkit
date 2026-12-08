@@ -17,6 +17,7 @@ import ArcGIS
 import ARKit
 import RealityKit
 import SwiftUI
+import simd
 
 /// A SwiftUI version of an AR view.
 public struct SwiftUIARView {
@@ -227,13 +228,12 @@ public extension ARView {
         // If we start supporting vertical planes we will have to stop
         // suppressing the quaternion rotation to a null rotation (0,0,0,1).
         return .normalized(
-            quaternionX: 0,
-            quaternionY: 0,
-            quaternionZ: 0,
-            quaternionW: 1,
-            translationX: Double(worldTransform.columns.3.x),
-            translationY: Double(worldTransform.columns.3.y),
-            translationZ: Double(worldTransform.columns.3.z)
+            rotation: simd_quatf(real: 1, imag: .zero),
+            translation: SIMD3<Float>(
+                worldTransform.columns.3.x,
+                worldTransform.columns.3.y,
+                worldTransform.columns.3.z
+            )
         )
     }
 }

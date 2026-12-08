@@ -15,13 +15,12 @@
 import ArcGIS
 import simd
 
-public extension TransformationMatrix {
+extension TransformationMatrix {
     /// Creates a normalized transformation matrix from a rotation and translation.
     /// - Parameters:
     ///   - rotation: The rotation represented as a quaternion.
     ///   - translation: The translation vector.
     /// - Returns: The normalized transformation matrix.
-    /// - Since: 300.3
     static func normalized(
         rotation: simd_quatf,
         translation: SIMD3<Float>
