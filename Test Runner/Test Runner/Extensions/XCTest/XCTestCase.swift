@@ -15,6 +15,16 @@
 import XCTest
 
 extension XCTestCase {
+    /// Taps the "Allow" button in alerts requesting access to device hardware, if present.
+    @MainActor
+    func providePermission() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allowButton = springboard.buttons["Allow"]
+        if allowButton.waitForExistence(timeout: 1) {
+            allowButton.tap()
+        }
+    }
+    
     /// Skips the current test on the indicated platform(s).
     /// - Parameters:
     ///   - macCatalyst: Skip the test on Mac Catalyst.

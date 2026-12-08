@@ -14,6 +14,7 @@
 
 import ArcGIS
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The `FeatureFormView` component enables users to edit field values of a feature using
 /// pre-configured forms, either from the Web Map Viewer or the Fields Maps Designer.
@@ -80,6 +81,9 @@ public struct FeatureFormView: View {
     /// is used.
     @State private var legacyModel: FeatureFormView.Model?
     
+    /// The feature form view customization options to allow clients.
+    var customization: Customization?
+    
     /// Initializes a Feature Form View.
     /// - Parameters:
     ///   - model: A model for the view.
@@ -93,6 +97,7 @@ public struct FeatureFormView: View {
     
     public var body: some View {
         groupMenuOrFormStack
+            .environment(\.customization, customization)
             .environment(model)
             .onAppear {
                 model.isPresented = isPresented?.wrappedValue
@@ -318,5 +323,55 @@ private extension Text {
             bundle: .toolkitModule,
             comment: "A label for a button to continue editing the feature form."
         )
+    }
+}
+
+public extension FeatureFormView {
+    /// The source for an attachment.
+    enum AttachmentSource {
+        /// Specifies the attachment data is stored in a Data struct.
+        case data(Data)
+        /// Specifies the attachment data is stored in a file represented by a URL.
+        case url(URL)
+    }
+    
+    /// A protocol for defining customization actions for a Feature Form view.
+    protocol Customization : Sendable {
+        /// The custom method called when the user is in the process of adding a new attachment. This allows clients access to
+        /// the attachment data prior to adding the attachment and can be used for modifying the data, such as adding a copyright
+        /// notice, watermark, or blurring personally identifying information. Because attachments can be loaded
+        /// from a file, from the user's Photo Library, or taken as an image or video from the camera, the actual data representing
+        /// that attachment can be either in the form of `Data` or an on-disk file represented by a `URL`.
+        /// Adding the attachment to `AttachmentFormElement` is still handled by the `FeatureFormView` Toolkit component.
+        ///
+        /// - Parameters:
+        ///   - utType: The UTType of the attachment. This allows clients to only perform actions on
+        ///   specific types of attachments, such as images, videos, audio files, etc.
+        ///   - source: The source of the attachment, either Data or a URL.
+        /// - Returns: The `AttachmentSource` representing the newly modified attachment data. This should be the
+        /// same UTType as the argument to `addAttachmentAction` and should match the format of the
+        /// `AttachmentSource` passed in. If the return value is `nil`, the original unmodified attachment will be used.
+        /// If this method throws, an error will be displayed in the feature form stating the attachment can't be added.
+        func addAttachment(
+            utType: UTType,
+            source: AttachmentSource
+        ) async throws -> AttachmentSource?
+    }
+    
+    /// Sets the customization object for the view.
+    /// - Parameter customization: The customization object.
+    func customization(_ customization: Customization) -> Self {
+        var copy = self
+        copy.customization = customization
+        return copy
+    }
+}
+
+extension FeatureFormView.Customization {
+    public func addAttachment(
+        utType: UTType,
+        source: FeatureFormView.AttachmentSource
+    ) async throws -> FeatureFormView.AttachmentSource? {
+        return source
     }
 }
