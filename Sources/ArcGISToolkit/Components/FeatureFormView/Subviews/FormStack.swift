@@ -41,7 +41,7 @@ extension FeatureFormView {
         
         public var body: some View {
             NavigationStack(path: $effectiveNavigationPath) {
-                FormView(form: formModel.featureForm)
+                FormView()
                     .featureFormToolbar()
                     .navigationTitle(formModel.title)
                     .navigationDestination(for: NavigationPathItem.self) { itemType in
@@ -118,11 +118,9 @@ extension FeatureFormView {
                 if let presentedItem = formModel.navigationPath.last {
                     groupModel.reportEditingEvent(.navigationChanged(presentedItem))
                 }
-            }
-            .onChange(of: formModel.featureForm.feature.globalID, initial: true) {
                 effectiveNavigationPath = formModel.navigationPath
             }
-            .onChange(of: formModel.navigationPath) {
+            .onChange(of: formModel.featureForm.feature.globalID, initial: true) {
                 effectiveNavigationPath = formModel.navigationPath
             }
         }
@@ -135,7 +133,7 @@ extension FeatureFormView.FormStack {
             "Network Data Source",
             bundle: .toolkitModule,
             comment: """
-                A navigation title for a page listing
+                A navigation title for a page listing \
                 data sources in a utility network.
                 """
         )
