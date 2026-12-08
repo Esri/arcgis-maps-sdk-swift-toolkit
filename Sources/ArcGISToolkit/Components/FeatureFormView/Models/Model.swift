@@ -144,7 +144,7 @@ public extension FeatureFormView {
         ///   ``selectedForm``.
         ///   - recordAsBrowsed: A Boolean value indicating whether the add is happening as
         ///   a result of browsing utility associations in a form.
-        func add(form: FeatureForm, select: Bool = false, recordAsBrowsed: Bool = false) {
+        func add(form: FeatureForm, select: Bool, recordAsBrowsed: Bool) {
             defer {
                 // Select the form, if directed, or if no form is already selected.
                 if select || selectedModel == nil {
