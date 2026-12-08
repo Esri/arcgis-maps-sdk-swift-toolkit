@@ -123,10 +123,11 @@ extension FeatureFormView {
         private var monitorErrorsTask: Task<Void, Never>?
         
         /// Initializes a form view model.
-        /// - Parameter featureForm: The feature form defining the editing experience.
-        /// - Parameter createdViaUtilityAssociation: The model is created as a result
+        /// - Parameters:
+        ///   - featureForm: The feature form defining the editing experience.
+        ///   - createdViaUtilityAssociation: The model is created as a result
         /// of browsing utility associations.
-        init(featureForm: FeatureForm, createdViaUtilityAssociation: Bool = false) {
+        init(featureForm: FeatureForm, createdViaUtilityAssociation: Bool) {
             self.createdViaUtilityAssociation = createdViaUtilityAssociation
             self.featureForm = featureForm
             self.title = featureForm.title
