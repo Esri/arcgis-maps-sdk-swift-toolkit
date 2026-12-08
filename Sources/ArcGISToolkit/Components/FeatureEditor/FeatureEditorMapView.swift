@@ -53,19 +53,16 @@ private struct FeatureEditorMapView: View {
     /// The vertical size class of the environment.
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     
-    /// The height of the map view's attribution bar, used to calculate content
-    /// insets that avoid the inspector.
+    /// The height of the map view's attribution bar.
     @State private var attributionBarHeight = 0.0
-    /// The global frame of the map view, used to calculate content insets that
-    /// avoid the inspector and toolbar.
+    /// The global frame of the map view.
     @State private var mapFrame = CGRect.zero
-    /// The global frame of the feature editor toolbar, used to calculate
-    /// content insets that avoid the toolbar.
+    /// The global frame of the feature editor toolbar.
     @State private var toolbarFrame = CGRect.zero
     
     /// The insets to apply to the map view's content to avoid the inspector
     /// and toolbar.
-    var contentInsets: EdgeInsets {
+    private var contentInsets: EdgeInsets {
         var insets = EdgeInsets()
         
         // Sets the bottom inset to avoid the inspector when it is shown as a
@@ -77,7 +74,7 @@ private struct FeatureEditorMapView: View {
         }
         
         // Sets the insets to avoid the toolbar based on its orientation when
-        // it is presented.
+        // it is showing.
         let toolbarIsPresented = switch model.state {
         case .adding, .editing:
             model.geometryEditorModel.isStarted

@@ -164,6 +164,7 @@ public struct FeatureEditorContainer<Content: View>: View {
                 }
             }
             .onChange(of: inspectorIsPresented.wrappedValue) {
+                // Resets inspector frame when the inspector is dismissed.
                 guard !inspectorIsPresented.wrappedValue else { return }
                 model.inspectorFrame = .zero
             }
