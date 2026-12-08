@@ -153,7 +153,9 @@ public extension FeatureFormView {
             }
             
             guard let id = form.feature.globalID else {
-                Logger.featureFormView.warning("The feature cannot be added because the its global ID is not available.")
+                Logger.featureFormView.warning(
+                    "The feature cannot be added because the its global ID is not available."
+                )
                 return
             }
             
@@ -427,7 +429,9 @@ public extension FeatureFormView {
             isAssociation: Bool = false
         ) -> FormModel? {
             guard let globalID = form.feature.globalID else {
-                Logger.featureFormView.error("Couldn't get GlobalID to make FormModel.")
+                Logger.featureFormView.error(
+                    "Couldn't get GlobalID to make FormModel."
+                )
                 return nil
             }
             let newModel = FeatureFormView.FormModel(
@@ -442,14 +446,18 @@ public extension FeatureFormView {
         private func evaluateExpressions() async {
             let expressionsEvaluationErrors = try? await group.evaluateExpressions()
             if !(expressionsEvaluationErrors?.isEmpty ?? true) {
-                Logger.featureFormView.warning("Expression evaluation error: \(expressionsEvaluationErrors.debugDescription)")
+                Logger.featureFormView.warning(
+                    "Expression evaluation error: \(expressionsEvaluationErrors.debugDescription)"
+                )
             }
         }
         
         /// Removes the top of `backStack` and selects it.
         private func popBackStack() {
             guard canGoBack else {
-                Logger.featureFormView.warning("Cannot navigate backwards without history.")
+                Logger.featureFormView.warning(
+                    "Cannot navigate backwards without history."
+                )
                 return
             }
             let top = backStack.removeLast()
