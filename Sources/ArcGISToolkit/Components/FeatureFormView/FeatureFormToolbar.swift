@@ -50,9 +50,11 @@ private extension FeatureFormView {
                             backButton
                         }
                     }
+#if !os(visionOS)
                     if #available(iOS 26.0, *) {
                         ToolbarSpacer(.flexible, placement: .topBarLeading)
                     }
+#endif
                     ToolbarItem(placement: .topBarLeading) {
                         if groupModel.showDismissButton {
                             DismissButton(kind: .cancel) {
@@ -210,10 +212,12 @@ private extension FeatureFormView.Model {
 private extension ToolbarContent {
     @ToolbarContentBuilder
     func sharedBackgroundHidden() -> some ToolbarContent {
+#if !os(visionOS)
         if #available(iOS 26.0, *) {
             self.sharedBackgroundVisibility(.hidden)
-        } else {
-            self
         }
+#else
+        self
+#endif
     }
 }
