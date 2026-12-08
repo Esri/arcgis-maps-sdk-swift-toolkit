@@ -463,7 +463,7 @@ public extension FeatureFormView {
         
         /// Selects the provided form.
         /// - Parameters:
-        ///   - form: The form to select.
+        ///   - model: The model for the form to select.
         ///   - recordNavigation: A Boolean value indicating whether the selection should
         ///   be tracked in the back stack.
         ///   - clearHistory: A Boolean value indicating whether the selection should reset
