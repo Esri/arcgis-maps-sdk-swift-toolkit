@@ -93,147 +93,6 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
             _localizationOrigin = localizationOrigin
         }
         
-        /// Applies the pose and lens intrinsics from an `ARCamera` relative to
-        /// the localized origin.
-        ///
-        /// After localization, call this for frames that do not provide a new
-        /// geographic localization. This preserves the existing geographic
-        /// origin and alignment; it does not establish localization.
-        /// Each localization method also updates the camera, so you do not
-        /// need to call this separately for the same frame.
-        /// - Parameter camera: The current AR camera.
-        /// - Since: 300.3
-        public func updateCamera(from camera: ARCamera) {
-            cameraController.transformationMatrix = camera.sceneCameraTransform(
-                for: interfaceOrientation,
-                originOffset: localizationOffset
-            )
-            sceneView.setFieldOfView(
-                for: camera,
-                orientation: interfaceOrientation
-            )
-        }
-        
-        /// Returns the pitch and roll of an AR camera for the current interface
-        /// orientation.
-        /// - Parameter camera: The AR camera to convert.
-        /// - Returns: The pitch and roll in degrees using ArcGIS camera conventions.
-        /// - Since: 300.3
-        public func pitchAndRoll(
-            for camera: ARCamera
-        ) -> (pitch: Double, roll: Double) {
-            camera.pitchAndRoll(for: interfaceOrientation)
-        }
-        
-        /// Establishes or refreshes the geographic origin using a point and
-        /// marks the scene as localized.
-        ///
-        /// Use this overload when the provider supplies a geographic position
-        /// and heading for the supplied AR camera. Pitch and roll are derived
-        /// from that camera, adjusted for the interface orientation.
-        ///
-        /// Call this when a new geographic localization is available, including
-        /// on every frame if the provider continuously supplies updated
-        /// localizations. Each call replaces the previous alignment and updates
-        /// the camera. For frames without a new geographic localization, use
-        /// ``updateCamera(from:)``.
-        /// - Parameters:
-        ///   - location: The point for the new origin.
-        ///   - heading: The geographic heading, in degrees, for the new origin.
-        ///   - camera: The current AR camera.
-        /// - Since: 300.3
-        public func localize(
-            to location: Point,
-            heading: Double,
-            camera: ARCamera
-        ) {
-            let (pitch, roll) = pitchAndRoll(for: camera)
-            let originCamera = Camera(
-                location: location,
-                heading: heading,
-                pitch: pitch,
-                roll: roll
-            )
-            localize(to: originCamera, with: camera)
-        }
-        
-        /// Establishes or updates localization by treating the supplied
-        /// `ARCamera` pose as the geographic origin. The scene derives the
-        /// offset needed to place this pose at the origin and applies it to
-        /// subsequent `ARCamera` poses.
-        ///
-        /// Call this again to update the origin. Each call replaces the
-        /// previous localization without requiring a reset and updates the
-        /// camera. For frames without a new geographic localization, use
-        /// ``updateCamera(from:)``.
-        ///
-        /// Use this overload when the supplied `ARCamera`'s full pose is the
-        /// pose you want at the geographic origin. Set `origin`'s heading,
-        /// pitch, and roll to that pose, and pass the same `ARCamera` here.
-        /// - Parameters:
-        ///   - origin: The geographic camera at the localization origin.
-        ///   - camera: The current AR camera.
-        /// - Since: 300.3
-        public func localize(
-            to origin: Camera,
-            with camera: ARCamera
-        ) {
-            let cameraTransform = camera.sceneCameraTransform(for: interfaceOrientation)
-            let offset = TransformationMatrix.identity.subtracting(cameraTransform)
-            localize(to: origin, offset: offset, with: camera)
-        }
-        
-        /// Establishes a geographic origin and aligns AR tracking space to it
-        /// using a provider-computed offset.
-        ///
-        /// Call this again to update the origin or localization transformation.
-        /// Each call replaces the previous localization without requiring a reset.
-        /// It also updates the camera. For frames without a new geographic
-        /// localization, use ``updateCamera(from:)`` to retain the current alignment.
-        ///
-        /// Use this overload when the provider computes its own transform to
-        /// align AR tracking space with `origin`, rather than deriving the
-        /// alignment from the supplied `ARCamera`'s full pose.
-        /// - Parameters:
-        ///   - origin: The geographic camera at the localization origin.
-        ///   - offset: The provider-computed transform that aligns AR tracking
-        ///     space with the geographic origin. The view applies it to the
-        ///     supplied `ARCamera` pose and to poses from subsequent frames.
-        ///     The view applies its current calibration to the origin, not to
-        ///     this offset.
-        ///   - camera: The current AR camera. The scene applies the offset to
-        ///     its pose and uses its lens intrinsics to set the field of view.
-        ///     It can be from a later frame than the one used to resolve the
-        ///     origin and compute the offset.
-        /// - Since: 300.3
-        public func localize(
-            to origin: Camera,
-            offset: TransformationMatrix,
-            with camera: ARCamera
-        ) {
-            self.localizationOffset = offset
-            setLocalizationOrigin(origin)
-            updateCamera(from: camera)
-            isLocalized = true
-        }
-        
-        /// Clears the localization offset and marks the scene as not localized.
-        /// - Since: 300.3
-        public func resetLocalization() {
-            localizationOffset = nil
-            localizationOrigin = nil
-            isLocalized = false
-        }
-        
-        /// Stores the localization origin and applies the current calibration.
-        /// - Parameter origin: The geographic camera at the localization origin.
-        private func setLocalizationOrigin(_ origin: Camera) {
-            localizationOrigin = origin
-            cameraController.originCamera = calibratedOriginCamera(
-                from: origin,
-                calibration: calibration
-            )
-        }
     }
     
     /// The various ways that a world-tracking provider and camera feed can be
@@ -457,6 +316,152 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
             let scenePoint = arScreenToLocation(screenPoint: tapPoint)
             onSingleTapGestureAction?(tapPoint, scenePoint)
         }
+    }
+}
+
+@available(macCatalyst, unavailable)
+@available(visionOS, unavailable)
+extension WorldScaleSceneView.Context {
+    /// Applies the pose and lens intrinsics from an `ARCamera` relative to
+    /// the localized origin.
+    ///
+    /// After localization, call this for frames that do not provide a new
+    /// geographic localization. This preserves the existing geographic
+    /// origin and alignment; it does not establish localization.
+    /// Each localization method also updates the camera, so you do not
+    /// need to call this separately for the same frame.
+    /// - Parameter camera: The current AR camera.
+    /// - Since: 300.3
+    public func updateCamera(from camera: ARCamera) {
+        cameraController.transformationMatrix = camera.sceneCameraTransform(
+            for: interfaceOrientation,
+            originOffset: localizationOffset
+        )
+        sceneView.setFieldOfView(
+            for: camera,
+            orientation: interfaceOrientation
+        )
+    }
+
+    /// Returns the pitch and roll of an AR camera for the current interface
+    /// orientation.
+    /// - Parameter camera: The AR camera to convert.
+    /// - Returns: The pitch and roll in degrees using ArcGIS camera conventions.
+    /// - Since: 300.3
+    public func pitchAndRoll(
+        for camera: ARCamera
+    ) -> (pitch: Double, roll: Double) {
+        camera.pitchAndRoll(for: interfaceOrientation)
+    }
+
+    /// Establishes or refreshes the geographic origin using a point and
+    /// marks the scene as localized.
+    ///
+    /// Use this overload when the provider supplies a geographic position
+    /// and heading for the supplied AR camera. Pitch and roll are derived
+    /// from that camera, adjusted for the interface orientation.
+    ///
+    /// Call this when a new geographic localization is available, including
+    /// on every frame if the provider continuously supplies updated
+    /// localizations. Each call replaces the previous alignment and updates
+    /// the camera. For frames without a new geographic localization, use
+    /// ``updateCamera(from:)``.
+    /// - Parameters:
+    ///   - location: The point for the new origin.
+    ///   - heading: The geographic heading, in degrees, for the new origin.
+    ///   - camera: The current AR camera.
+    /// - Since: 300.3
+    public func localize(
+        to location: Point,
+        heading: Double,
+        camera: ARCamera
+    ) {
+        let (pitch, roll) = pitchAndRoll(for: camera)
+        let originCamera = Camera(
+            location: location,
+            heading: heading,
+            pitch: pitch,
+            roll: roll
+        )
+        localize(to: originCamera, with: camera)
+    }
+
+    /// Establishes or updates localization by treating the supplied
+    /// `ARCamera` pose as the geographic origin. The scene derives the
+    /// offset needed to place this pose at the origin and applies it to
+    /// subsequent `ARCamera` poses.
+    ///
+    /// Call this again to update the origin. Each call replaces the
+    /// previous localization without requiring a reset and updates the
+    /// camera. For frames without a new geographic localization, use
+    /// ``updateCamera(from:)``.
+    ///
+    /// Use this overload when the supplied `ARCamera`'s full pose is the
+    /// pose you want at the geographic origin. Set `origin`'s heading,
+    /// pitch, and roll to that pose, and pass the same `ARCamera` here.
+    /// - Parameters:
+    ///   - origin: The geographic camera at the localization origin.
+    ///   - camera: The current AR camera.
+    /// - Since: 300.3
+    public func localize(
+        to origin: Camera,
+        with camera: ARCamera
+    ) {
+        let cameraTransform = camera.sceneCameraTransform(for: interfaceOrientation)
+        let offset = TransformationMatrix.identity.subtracting(cameraTransform)
+        localize(to: origin, offset: offset, with: camera)
+    }
+
+    /// Establishes a geographic origin and aligns AR tracking space to it
+    /// using a provider-computed offset.
+    ///
+    /// Call this again to update the origin or localization transformation.
+    /// Each call replaces the previous localization without requiring a reset.
+    /// It also updates the camera. For frames without a new geographic
+    /// localization, use ``updateCamera(from:)`` to retain the current alignment.
+    ///
+    /// Use this overload when the provider computes its own transform to
+    /// align AR tracking space with `origin`, rather than deriving the
+    /// alignment from the supplied `ARCamera`'s full pose.
+    /// - Parameters:
+    ///   - origin: The geographic camera at the localization origin.
+    ///   - offset: The provider-computed transform that aligns AR tracking
+    ///     space with the geographic origin. The view applies it to the
+    ///     supplied `ARCamera` pose and to poses from subsequent frames.
+    ///     The view applies its current calibration to the origin, not to
+    ///     this offset.
+    ///   - camera: The current AR camera. The scene applies the offset to
+    ///     its pose and uses its lens intrinsics to set the field of view.
+    ///     It can be from a later frame than the one used to resolve the
+    ///     origin and compute the offset.
+    /// - Since: 300.3
+    public func localize(
+        to origin: Camera,
+        offset: TransformationMatrix,
+        with camera: ARCamera
+    ) {
+        self.localizationOffset = offset
+        setLocalizationOrigin(origin)
+        updateCamera(from: camera)
+        isLocalized = true
+    }
+
+    /// Clears the localization offset and marks the scene as not localized.
+    /// - Since: 300.3
+    public func resetLocalization() {
+        localizationOffset = nil
+        localizationOrigin = nil
+        isLocalized = false
+    }
+
+    /// Stores the localization origin and applies the current calibration.
+    /// - Parameter origin: The geographic camera at the localization origin.
+    private func setLocalizationOrigin(_ origin: Camera) {
+        localizationOrigin = origin
+        cameraController.originCamera = calibratedOriginCamera(
+            from: origin,
+            calibration: calibration
+        )
     }
 }
 
