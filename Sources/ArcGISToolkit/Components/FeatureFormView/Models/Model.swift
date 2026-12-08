@@ -49,9 +49,10 @@ public extension FeatureFormView {
 //            self.init(group: group)
         }
         
-        /// Adds a `FeatureForm` to the underlying `FeatureFormGroup`
-        /// - Parameter form: The new form to be added to the group.
-        /// - Parameter select: A Boolean value indicating whether the added form should
+        /// Adds a `FeatureForm` to the underlying `FeatureFormGroup`.
+        /// - Parameters:
+        ///   - form: The new form to be added to the group.
+        ///   - select: A Boolean value indicating whether the added form should
         /// become the ``FeatureFormView/Model/selectedForm``.
         ///
         /// - Note: This can not be used when the model was created with a
