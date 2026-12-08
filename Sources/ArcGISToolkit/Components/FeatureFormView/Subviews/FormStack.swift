@@ -133,7 +133,7 @@ extension FeatureFormView.FormStack {
             "Network Data Source",
             bundle: .toolkitModule,
             comment: """
-                A navigation title for a page listing
+                A navigation title for a page listing \
                 data sources in a utility network.
                 """
         )
