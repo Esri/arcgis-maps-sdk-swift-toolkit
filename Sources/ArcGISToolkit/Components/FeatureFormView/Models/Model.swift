@@ -53,7 +53,7 @@ public extension FeatureFormView {
         /// - Parameters:
         ///   - form: The new form to be added to the group.
         ///   - select: A Boolean value indicating whether the added form should
-        /// become the ``FeatureFormView/Model/selectedForm``.
+        /// become the ``selectedForm``.
         ///
         /// - Note: This can not be used when the model was created with a
         /// `SharedTemplateFeatureCreationSet`. When it was, the underlying group is
@@ -141,7 +141,7 @@ public extension FeatureFormView {
         /// - Parameters:
         ///   - form: The new form to be added to the group.
         ///   - select: A Boolean value indicating whether the added form should become the
-        ///   ``FeatureFormView/Model/selectedForm``.
+        ///   ``selectedForm``.
         ///   - recordAsBrowsed: A Boolean value indicating whether the add is happening as
         ///   a result of browsing utility associations in a form.
         func add(form: FeatureForm, select: Bool = false, recordAsBrowsed: Bool = false) {
@@ -225,7 +225,7 @@ public extension FeatureFormView {
             }
         }
         
-        /// Returns the user to the previous ``FeatureFormView/Model/selectedForm>`` if
+        /// Returns the user to the previous ``selectedForm>`` if
         /// they are at the root of the current form's navigation stack, otherwise removes the top
         /// item from the current form's navigation stack.
         func navigateBack() {
@@ -240,7 +240,7 @@ public extension FeatureFormView {
         }
         
         /// Multiplexes ``FeatureFormView/Event``s to
-        /// ``FeatureFormView/Model/events`` and
+        /// ``events`` and
         /// ``FeatureFormView/onFormEditingEvent(perform:)``.
         func reportEditingEvent(_ event: Event) {
             /// Delivers editing events to the deprecated
@@ -301,7 +301,7 @@ public extension FeatureFormView {
             }
         }
         
-        /// Sets the provided form as the ``FeatureFormView/Model/selectedForm``.
+        /// Sets the provided form as the ``selectedForm``.
         /// - Parameter form: The form to select.
         /// - Parameter clearHistory: A Boolean value indicating whether the selection
         /// should reset the back stack.
