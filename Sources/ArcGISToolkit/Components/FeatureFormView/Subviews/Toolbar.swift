@@ -50,9 +50,11 @@ private extension FeatureFormView {
                             backButton
                         }
                     }
+#if !os(visionOS)
                     if #available(iOS 26.0, *) {
                         ToolbarSpacer(.flexible, placement: .topBarLeading)
                     }
+#endif
                     ToolbarItem(placement: .topBarLeading) {
                         if groupModel.showDismissButton {
                             DismissButton(kind: .cancel) {
@@ -72,6 +74,7 @@ private extension FeatureFormView {
                             invalidGeometryLabel
                         }
                     }
+                    .sharedBackgroundHidden()
                 }
         }
     }
@@ -209,5 +212,18 @@ private extension FeatureFormView.Model {
     /// A Boolean value indicating whether the Save button in the toolbar should be shown.
     var showSaveButton: Bool {
         selectedForm == nil || !multiFormModeIsActive
+    }
+}
+
+private extension ToolbarContent {
+    @ToolbarContentBuilder
+    func sharedBackgroundHidden() -> some ToolbarContent {
+#if !os(visionOS)
+        if #available(iOS 26.0, *) {
+            self.sharedBackgroundVisibility(.hidden)
+        }
+#else
+        self
+#endif
     }
 }
