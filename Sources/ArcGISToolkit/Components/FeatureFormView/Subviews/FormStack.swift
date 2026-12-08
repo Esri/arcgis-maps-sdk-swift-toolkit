@@ -118,11 +118,9 @@ extension FeatureFormView {
                 if let presentedItem = formModel.navigationPath.last {
                     groupModel.reportEditingEvent(.navigationChanged(presentedItem))
                 }
-            }
-            .onChange(of: formModel.featureForm.feature.globalID, initial: true) {
                 effectiveNavigationPath = formModel.navigationPath
             }
-            .onChange(of: formModel.navigationPath) {
+            .onChange(of: formModel.featureForm.feature.globalID, initial: true) {
                 effectiveNavigationPath = formModel.navigationPath
             }
         }
