@@ -224,7 +224,7 @@ public extension FeatureFormView {
             }
         }
         
-        /// Returns the user to the previous ``selectedForm>`` if
+        /// Returns the user to the previous ``selectedForm`` if
         /// they are at the root of the current form's navigation stack, otherwise removes the top
         /// item from the current form's navigation stack.
         func navigateBack() {
