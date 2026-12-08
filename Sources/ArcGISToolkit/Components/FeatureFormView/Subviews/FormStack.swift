@@ -41,7 +41,7 @@ extension FeatureFormView {
         
         public var body: some View {
             NavigationStack(path: $effectiveNavigationPath) {
-                FormView(form: formModel.featureForm)
+                FormView()
                     .featureFormToolbar()
                     .navigationTitle(formModel.title)
                     .navigationDestination(for: NavigationPathItem.self) { itemType in
