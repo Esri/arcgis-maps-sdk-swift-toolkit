@@ -42,19 +42,13 @@ final class AttachmentCameraControllerTests: XCTestCase {
         )
         attachmentCameraControllerTestsButton.tap()
         
-        if allowButton.waitForExistence(timeout: 1) {
-            // Provide camera permission if prompted.
-            allowButton.tap()
-        }
+        providePermission()
         
         XCTAssertTrue(videoButton.waitForExistence(timeout: 5))
         
         app.buttons["VIDEO"].tap()
         
-        if allowButton.waitForExistence(timeout: 1) {
-            // Provide microphone permission if prompted.
-            allowButton.tap()
-        }
+        providePermission()
         
         XCTAssertEqual(cameraModeLabel.label, "Video")
         
@@ -66,9 +60,3 @@ final class AttachmentCameraControllerTests: XCTestCase {
     }
 }
 
-private extension AttachmentCameraControllerTests {
-    var allowButton: XCUIElement {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        return springboard.buttons["Allow"]
-    }
-}
