@@ -19,6 +19,7 @@ import CoreLocation
 import SwiftUI
 
 /// The camera scene view corresponding to `AppleWorldTracking`.
+/// - Since: 300.1
 @available(macCatalyst, unavailable)
 @available(visionOS, unavailable)
 public struct AppleWorldTrackingCameraFeedView: View {
