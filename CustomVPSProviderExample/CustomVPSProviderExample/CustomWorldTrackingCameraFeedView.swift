@@ -174,3 +174,9 @@ private extension GARGeospatialTransform {
         return normalized < 0 ? normalized + 360 : normalized
     }
 }
+
+extension SpatialReference {
+    static func wgs84(verticalWKID: WKID) -> SpatialReference? {
+        SpatialReference(wkid: .wgs84, verticalWKID: verticalWKID)
+    }
+}
