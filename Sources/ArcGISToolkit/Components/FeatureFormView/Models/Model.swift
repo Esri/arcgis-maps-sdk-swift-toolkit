@@ -176,8 +176,7 @@ public extension FeatureFormView {
         /// - Parameter clearBackStack: A Boolean value indicating whether the navigation
         /// history should also be cleared.
         func clearSelection(clearBackStack: Bool = true) {
-            guard let selectedModel else { return }
-            self.selectedModel = nil
+            guard let selectedModel = selectedModel.take() else { return }
             if clearBackStack {
                 backStack.removeAll()
             } else {
