@@ -34,7 +34,7 @@ extension Logger {
     
     /// A logger for ``FeatureFormView``.
     static var featureFormView: Logger {
-        Logger(subsystem: "com.esri.ArcGISToolkit", category: "FeatureFormView")
+        Logger(subsystem: Bundle.toolkitIdentifier, category: "FeatureFormView")
     }
     
     /// A logger for the `FloorFilter` component.
