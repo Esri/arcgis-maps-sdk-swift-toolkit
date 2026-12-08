@@ -655,9 +655,9 @@ extension ARCamera {
         case .landscapeLeft:
             -.pi / 2
         case .landscapeRight:
-                .pi / 2
+            .pi / 2
         case .portraitUpsideDown:
-                .pi
+            .pi
         default:
             nil
         }
