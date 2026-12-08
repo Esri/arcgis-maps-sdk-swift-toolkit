@@ -219,8 +219,7 @@ public extension FeatureFormView {
             } else if let groupMember = group.forms.first(
                 where: { $0.feature.globalID == globalID }
             ) {
-                let newModel = addFormModel(groupMember)
-                return newModel
+                return addFormModel(groupMember)
             } else {
                 return nil
             }
