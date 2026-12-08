@@ -336,8 +336,6 @@ public extension FeatureFormView {
                 validationErrorVisibility == .visible
                 || validationErrorVisibilityInternal == .visible
             )
-            ? true
-            : false
         }
         
         /// A Boolean value indicating whether the back stack is empty and there is a previous
