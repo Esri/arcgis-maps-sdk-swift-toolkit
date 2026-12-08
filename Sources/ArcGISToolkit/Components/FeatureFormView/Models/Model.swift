@@ -114,7 +114,7 @@ public extension FeatureFormView {
                     !model.createdViaUtilityAssociation
                     || model.hasAttributeOrGeometryEdits
                 }
-                .map { $0.featureForm }
+            .map(\.featureForm)
         }
         
         /// The form selected in the component.
