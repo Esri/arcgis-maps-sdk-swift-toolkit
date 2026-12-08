@@ -86,8 +86,8 @@ public extension FeatureFormView {
         /// Sets the edit status for the geometry on the provided feature.
         ///
         /// When ``FeatureFormView/GeometryStatus/invalid`` or
-        /// ``FeatureFormView/GeometryStatus/valid`` are provided the component
-        /// considers the feature edited. If `.none` the component considers the feature
+        /// ``FeatureFormView/GeometryStatus/valid`` are provided, the component
+        /// considers the feature edited. If `.none`, the component considers the feature
         /// not-edited.
         /// - Parameters:
         ///   - feature: The feature to update the geometry edit status for.
