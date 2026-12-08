@@ -71,7 +71,7 @@ extension FeatureFormView {
         /// Returns a button for a form in the group.
         /// - Parameter form: The underlying form.
         func formButton(_ form: FeatureForm) -> some View {
-            LabeledContent {
+            Label {
                 Button {
                     withAnimation {
                         groupModel.select(form: form, clearHistory: true)
@@ -86,7 +86,7 @@ extension FeatureFormView {
                 )
                 .badgeProminence(.increased)
                 .foregroundStyle(.primary)
-            } label: {
+            } icon: {
                 FeatureSymbolView(feature: form.feature)
             }
         }
