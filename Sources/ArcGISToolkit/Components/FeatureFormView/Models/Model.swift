@@ -74,9 +74,9 @@ public extension FeatureFormView {
             backStack.removeAll()
             formModels.removeAll()
             validationErrorVisibilityInternal = .automatic
-            while let first = group.forms.first {
+            for form in group.forms {
                 do {
-                    try group.removeForm(first)
+                    try group.removeForm(form)
                 } catch {
                     Logger.featureFormView.error("\(error.localizedDescription)")
                 }
