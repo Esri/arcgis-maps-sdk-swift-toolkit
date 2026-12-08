@@ -22,7 +22,7 @@ extension FeatureFormView {
         /// The model for the feature form view.
         @Environment(FeatureFormView.Model.self) var groupModel
         
-        public var body: some View {
+        var body: some View {
             NavigationStack {
                 List {
                     if groupModel.forms.isEmpty {
