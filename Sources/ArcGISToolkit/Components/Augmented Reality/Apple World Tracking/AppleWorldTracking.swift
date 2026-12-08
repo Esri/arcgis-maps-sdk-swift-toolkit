@@ -135,7 +135,7 @@ extension AppleWorldTracking: WorldTrackingProvider {
     ///   - mode: The tracking mode to use.
     ///   - configurationID: The ID for the AR session configuration.
     @MainActor private func updateARSession(for mode: Mode, configurationID: UUID) async {
-        let isAvailable: Bool? if mode == .preferGeoTracking {
+        let isAvailable: Bool? = if mode == .preferGeoTracking {
             (try? await ARGeoTrackingConfiguration.isGeoTrackingAvailable) ?? false
         } else {
             nil
