@@ -401,6 +401,7 @@ public extension FeatureFormView {
         // MARK: Private members
         
         /// Creates a new instance of this model and performs initial expression evaluation.
+        /// - Parameter group: The group containing the forms to edit.
         private init(group: FeatureFormGroup) {
             self.group = group
             
