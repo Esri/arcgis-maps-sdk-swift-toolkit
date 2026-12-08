@@ -307,7 +307,7 @@ public extension FeatureFormView {
         func select(form: FeatureForm, clearHistory: Bool = false) {
             guard let globalID = form.feature.globalID else { return }
             if let model = formModel(id: globalID) {
-                self.select(model: model, clearHistory: clearHistory)
+                select(model: model, clearHistory: clearHistory)
             }
         }
         
