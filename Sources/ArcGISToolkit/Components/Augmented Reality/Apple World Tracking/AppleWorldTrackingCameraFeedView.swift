@@ -76,6 +76,10 @@ public struct AppleWorldTrackingCameraFeedView: View {
                     handler().updateHeading(heading)
                 }
             }
+            .onChange(of: context.provider.mode) { _, _ in
+                context.resetLocalization()
+                context.provider.reconfigureARSessionForModeChange()
+            }
             .onChange(
                 of: context.provider.isGeoTrackingActive,
                 initial: true

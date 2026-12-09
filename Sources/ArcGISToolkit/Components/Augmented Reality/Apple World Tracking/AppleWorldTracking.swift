@@ -38,7 +38,7 @@ import Foundation
     }
     
     /// The current tracking mode of this provider.
-    public private(set) var mode: Mode
+    public var mode: Mode
     
     @MainActor public let arSessionProvider = ARSessionProvider()
     
@@ -71,14 +71,11 @@ import Foundation
     @MainActor public init(mode: Mode) {
         self.mode = mode
     }
-    
-    /// Updates the provider's mode and reconfigures its running AR session.
-    /// - Parameter mode: The tracking mode to use.
-    @MainActor func updateMode(_ mode: Mode) {
-        guard mode != self.mode else { return }
-        self.mode = mode
-        
+
+    /// Reconfigures the running AR session for the current tracking mode.
+    @MainActor func reconfigureARSessionForModeChange() {
         guard startID != nil else { return }
+        let mode = mode
         let configurationID = UUID()
         self.configurationID = configurationID
         Task {

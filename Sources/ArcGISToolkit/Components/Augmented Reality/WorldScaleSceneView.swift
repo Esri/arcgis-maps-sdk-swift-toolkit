@@ -269,7 +269,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         }
         .onChange(of: trackingMode, initial: true) { _, newMode in
             guard let newMode else { return }
-            defaultProviderStore.provider.updateMode(newMode)
+            defaultProviderStore.provider.mode = newMode
         }
         .onChange(of: calibration.totalHeadingCorrection) { _, _ in
             applyCalibration()
