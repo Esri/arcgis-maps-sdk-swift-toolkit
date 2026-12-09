@@ -39,7 +39,7 @@ extension FeatureFormView {
         /// they left from.
         @State private var effectiveNavigationPath = [FeatureFormView.NavigationPathItem]()
         
-        public var body: some View {
+        var body: some View {
             NavigationStack(path: $effectiveNavigationPath) {
                 FormView()
                     .featureFormToolbar()
