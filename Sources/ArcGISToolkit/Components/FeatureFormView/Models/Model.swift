@@ -410,8 +410,8 @@ public extension FeatureFormView {
                 select(form: onlyForm)
             }
             
-            taskForInitialEvaluation = Task {
-                await evaluateExpressions()
+            taskForInitialEvaluation = Task { [weak self] in
+                await self?.evaluateExpressions()
             }
         }
         
