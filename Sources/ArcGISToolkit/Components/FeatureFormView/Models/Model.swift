@@ -87,7 +87,7 @@ public extension FeatureFormView {
         
         /// Sets the edit status for the geometry on the provided feature.
         ///
-        /// When ``FeatureFormView/GeometryStatus/invalid`` or
+        /// When ``GeometryStatus/invalid`` or
         /// ``FeatureFormView/GeometryStatus/valid`` are provided, the component
         /// considers the feature edited. If `.none`, the component considers the feature
         /// not-edited.
@@ -431,7 +431,7 @@ public extension FeatureFormView {
                 )
                 return nil
             }
-            let newModel = FeatureFormView.FormModel(
+            let newModel = FormModel(
                 featureForm: form,
                 createdViaUtilityAssociation: isAssociation
             )
@@ -494,7 +494,7 @@ public extension FeatureFormView {
         private let (eventStream, eventStreamContinuation) = AsyncStream.makeStream(of: Event.self)
         
         /// Form view models, keyed by feature global IDs.
-        private var formModels: [UUID: FeatureFormView.FormModel] = [:]
+        private var formModels: [UUID: FormModel] = [:]
         
         /// The underlying feature form group.
         private let group: FeatureFormGroup
@@ -512,7 +512,7 @@ public extension FeatureFormView {
         private var taskForSaving: Task<Void, Never>?
         
         /// The internally managed validation error visibility.
-        private var validationErrorVisibilityInternal = FeatureFormView.ValidationErrorVisibility.automatic
+        private var validationErrorVisibilityInternal = ValidationErrorVisibility.automatic
     }
 }
 

@@ -18,7 +18,7 @@ import SwiftUI
 extension FeatureFormView {
     struct ShowOnMapButton: View {
         /// The model for the feature form view.
-        @Environment(FeatureFormView.Model.self) var groupModel
+        @Environment(Model.self) var groupModel
         
         let feature: ArcGISFeature
         

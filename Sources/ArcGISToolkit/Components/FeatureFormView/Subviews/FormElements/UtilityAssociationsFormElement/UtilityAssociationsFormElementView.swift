@@ -19,7 +19,7 @@ extension FeatureFormView {
     /// A view for a utility associations form element.
     struct UtilityAssociationsFormElementView: View {
         /// The model for the feature form which presented this view.
-        @Environment(FeatureFormView.FormModel.self) private var formModel
+        @Environment(FormModel.self) private var formModel
         
         /// The form element.
         let element: UtilityAssociationsFormElement
@@ -66,7 +66,7 @@ extension FeatureFormView {
     /// A view referencing a utility associations filter result.
     private struct Row: View {
         /// The model for the feature form which presented this view.
-        @Environment(FeatureFormView.FormModel.self) private var formModel
+        @Environment(FormModel.self) private var formModel
         
         /// The model containing the latest association filter results.
         let associationsFilterResultsModel: AssociationsFilterResultsModel?
@@ -85,7 +85,7 @@ extension FeatureFormView {
         var body: some View {
             Button {
                 formModel.navigationPath.append(
-                    FeatureFormView.NavigationPathItem.utilityAssociationFilterResultView(
+                    NavigationPathItem.utilityAssociationFilterResultView(
                         formModel.featureForm,
                         element,
                         filter

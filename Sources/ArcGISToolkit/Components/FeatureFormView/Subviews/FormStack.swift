@@ -26,10 +26,10 @@ extension FeatureFormView {
     /// path of the current form for when (and if) the user returns.
     struct FormStack: View {
         /// The model for the underlying form.
-        let formModel: FeatureFormView.FormModel
+        let formModel: FormModel
         
         /// The model for the feature form view.
-        @Environment(FeatureFormView.Model.self) var groupModel
+        @Environment(Model.self) var groupModel
         
         /// The effective navigation path.
         ///
@@ -37,7 +37,7 @@ extension FeatureFormView {
         /// the navigation stack from mutating the stored path when the selected form changes
         /// and allows the user to reopen this form from the group menu and resume at the same
         /// they left from.
-        @State private var effectiveNavigationPath = [FeatureFormView.NavigationPathItem]()
+        @State private var effectiveNavigationPath = [NavigationPathItem]()
         
         var body: some View {
             NavigationStack(path: $effectiveNavigationPath) {

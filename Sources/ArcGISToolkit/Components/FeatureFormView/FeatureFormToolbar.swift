@@ -24,7 +24,7 @@ extension View {
 private extension FeatureFormView {
     struct Toolbar: ViewModifier {
         /// The model for the feature form view.
-        @Environment(FeatureFormView.Model.self) var groupModel
+        @Environment(Model.self) var groupModel
         
         /// A Boolean value indicating whether multi-form mode is active.
         ///
