@@ -210,7 +210,7 @@ private extension FeatureFormView.Model {
 }
 
 private extension ToolbarContent {
-    @ToolbarContentBuilder
+    @ContentBuilder
     func sharedBackgroundHidden() -> some ToolbarContent {
 #if !os(visionOS)
         if #available(iOS 26.0, *) {
