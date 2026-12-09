@@ -349,7 +349,7 @@ public extension FeatureFormView {
         
         /// A Boolean value indicating if the group has any forms with edits.
         var groupHasEdits: Bool {
-            formModels.contains(where: { $0.value.hasAttributeOrGeometryEdits })
+            formModels.contains { $0.value.hasAttributeOrGeometryEdits }
         }
         
         /// A Boolean value indicating if the group has any forms with validation errors.
