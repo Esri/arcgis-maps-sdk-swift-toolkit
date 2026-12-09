@@ -32,8 +32,8 @@ extension FeatureFormView {
         
         @ViewBuilder var destination: some View {
             switch item {
-            case let .form(form):
-                FormView(form: form)
+            case .form:
+                FormView()
             case let .utilityAssociationAssetTypesView(form, element, filter, source):
                 UtilityAssociationAssetTypesView(
                     element: element,
