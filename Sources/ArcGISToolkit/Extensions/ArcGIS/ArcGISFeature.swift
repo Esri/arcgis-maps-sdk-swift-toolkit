@@ -29,12 +29,6 @@ extension ArcGISFeature {
         return attributeValue(forKey: table.globalIDField) as? UUID
     }
     
-    /// The object ID of the feature.
-    var objectID: Int64? {
-        guard let table = table as? ArcGISFeatureTable else { return nil }
-        return attributeValue(forKey: table.objectIDField) as? Int64
-    }
-    
     /// The symbol for the feature from its layer.
     var symbol: UIImage? {
         get async {

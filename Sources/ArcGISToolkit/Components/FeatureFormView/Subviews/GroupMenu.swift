@@ -22,7 +22,7 @@ extension FeatureFormView {
         /// The model for the feature form view.
         @Environment(FeatureFormView.Model.self) var groupModel
         
-        public var body: some View {
+        var body: some View {
             List {
                 if groupModel.forms.isEmpty {
                     noFormsView
@@ -65,7 +65,7 @@ extension FeatureFormView {
         /// Returns a button for a form in the group.
         /// - Parameter form: The underlying form.
         func formButton(_ form: FeatureForm) -> some View {
-            LabeledContent {
+            Label {
                 if let globalID = form.feature.globalID,
                    let model = groupModel.formModel(id: globalID) {
                     NavigationLink(value: NavigationPathItem.form(form)) {
@@ -75,7 +75,7 @@ extension FeatureFormView {
                             .foregroundStyle(.primary)
                     }
                 }
-            } label: {
+            } icon: {
                 FeatureSymbolView(feature: form.feature)
             }
         }

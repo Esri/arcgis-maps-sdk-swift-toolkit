@@ -47,6 +47,7 @@ private extension FeatureFormView {
                             invalidGeometryLabel
                         }
                     }
+                    .sharedBackgroundHidden()
                 }
         }
     }
@@ -112,5 +113,18 @@ private extension FeatureFormView.Model {
     var showSaveAndDiscardButtons: Bool {
         multiFormModeIsActive && selectedForm == nil
         || !multiFormModeIsActive
+    }
+}
+
+private extension ToolbarContent {
+    @ToolbarContentBuilder
+    func sharedBackgroundHidden() -> some ToolbarContent {
+#if !os(visionOS)
+        if #available(iOS 26.0, *) {
+            self.sharedBackgroundVisibility(.hidden)
+        }
+#else
+        self
+#endif
     }
 }

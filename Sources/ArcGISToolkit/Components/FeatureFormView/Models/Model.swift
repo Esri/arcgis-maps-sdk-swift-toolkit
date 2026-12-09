@@ -46,10 +46,11 @@ public extension FeatureFormView {
             self.init(group: .init(featureCreationSet: featureCreationSet))
         }
         
-        /// Adds a `FeatureForm` to the underlying `FeatureFormGroup`
-        /// - Parameter form: The new form to be added to the group.
-        /// - Parameter select: A Boolean value indicating whether the added form should
-        /// become the ``FeatureFormView/Model/selectedForm``.
+        /// Adds a `FeatureForm` to the underlying `FeatureFormGroup`.
+        /// - Parameters:
+        ///   - form: The new form to be added to the group.
+        ///   - select: A Boolean value indicating whether the added form should
+        /// become the ``selectedForm``.
         ///
         /// - Note: This can not be used when the model was created with a
         /// `SharedTemplateFeatureCreationSet`. When it was, the underlying group is
@@ -69,9 +70,9 @@ public extension FeatureFormView {
             clearSelection()
             formModels.removeAll()
             validationErrorVisibilityInternal = .automatic
-            while let first = group.forms.first {
+            for form in group.forms {
                 do {
-                    try group.removeForm(first)
+                    try group.removeForm(form)
                 } catch {
                     Logger.featureFormView.error("\(error.localizedDescription)")
                 }
@@ -81,8 +82,8 @@ public extension FeatureFormView {
         /// Sets the edit status for the geometry on the provided feature.
         ///
         /// When ``FeatureFormView/GeometryStatus/invalid`` or
-        /// ``FeatureFormView/GeometryStatus/valid`` are provided the component
-        /// considers the feature edited. If `.none` the component considers the feature
+        /// ``FeatureFormView/GeometryStatus/valid`` are provided, the component
+        /// considers the feature edited. If `.none`, the component considers the feature
         /// not-edited.
         /// - Parameters:
         ///   - feature: The feature to update the geometry edit status for.
@@ -109,7 +110,7 @@ public extension FeatureFormView {
                     !model.createdViaUtilityAssociation
                     || model.hasAttributeOrGeometryEdits
                 }
-                .map { $0.featureForm }
+            .map(\.featureForm)
         }
         
         /// The form selected in the component.
@@ -136,10 +137,10 @@ public extension FeatureFormView {
         /// - Parameters:
         ///   - form: The new form to be added to the group.
         ///   - select: A Boolean value indicating whether the added form should become the
-        ///   ``FeatureFormView/Model/selectedForm``.
+        ///   ``selectedForm``.
         ///   - recordAsBrowsed: A Boolean value indicating whether the add is happening as
         ///   a result of browsing utility associations in a form.
-        func add(form: FeatureForm, select: Bool = false, recordAsBrowsed: Bool = false) {
+        func add(form: FeatureForm, select: Bool, recordAsBrowsed: Bool) {
             defer {
                 // Select the form, if directed, or if no form is already selected.
                 if select || selectedModel == nil {
@@ -150,7 +151,9 @@ public extension FeatureFormView {
             guard !groupIsFinal else { return }
             
             guard let id = form.feature.globalID else {
-                Logger.featureFormView.warning("The feature cannot be added because the its global ID is not available.")
+                Logger.featureFormView.warning(
+                    "The feature cannot be added because the its global ID is not available."
+                )
                 return
             }
             
@@ -191,25 +194,24 @@ public extension FeatureFormView {
         
         /// Returns a form model for a form in the group with a feature with a matching global ID.
         ///
-        /// If no such model exists in the set of form models but the form is in the group a new
+        /// If no such model exists in the set of form models but the form is in the group, a new
         /// model is created and added to the set before being returned.
         /// - Parameter globalID: The global ID of a feature.
         /// - Returns: The matching form model.
-        func formModel(id globalID: UUID) -> FeatureFormView.FormModel? {
+        func formModel(id globalID: UUID) -> FormModel? {
             if let model = formModels[globalID] {
                 return model
             } else if let groupMember = group.forms.first(
                 where: { $0.feature.globalID == globalID }
             ) {
-                let newModel = addFormModel(groupMember)
-                return newModel
+                return addFormModel(groupMember)
             } else {
                 return nil
             }
         }
         
         /// Multiplexes ``FeatureFormView/Event``s to
-        /// ``FeatureFormView/Model/events`` and
+        /// ``events`` and
         /// ``FeatureFormView/onFormEditingEvent(perform:)``.
         func reportEditingEvent(_ event: Event) {
             /// Delivers editing events to the deprecated
@@ -270,7 +272,7 @@ public extension FeatureFormView {
             }
         }
         
-        /// Sets the provided form as the ``FeatureFormView/Model/selectedForm``.
+        /// Sets the provided form as the ``selectedForm``.
         /// - Parameters:
         ///   - form: The form to select.
         ///   - clearHistory: A Boolean value indicating whether the selection should reset
@@ -278,7 +280,7 @@ public extension FeatureFormView {
         func select(form: FeatureForm, clearHistory: Bool = false) {
             guard let globalID = form.feature.globalID else { return }
             if let model = formModel(id: globalID) {
-                self.select(model: model, clearHistory: clearHistory)
+                select(model: model, clearHistory: clearHistory)
             }
         }
         
@@ -296,8 +298,6 @@ public extension FeatureFormView {
                 validationErrorVisibility == .visible
                 || validationErrorVisibilityInternal == .visible
             )
-            ? true
-            : false
         }
         
         /// An error thrown when finishing edits.
@@ -378,6 +378,7 @@ public extension FeatureFormView {
         // MARK: Private members
         
         /// Creates a new instance of this model and performs initial expression evaluation.
+        /// - Parameter group: The group containing the forms to edit.
         private init(group: FeatureFormGroup) {
             self.group = group
             
@@ -402,7 +403,9 @@ public extension FeatureFormView {
             isAssociation: Bool = false
         ) -> FormModel? {
             guard let globalID = form.feature.globalID else {
-                Logger.featureFormView.error("Couldn't get GlobalID to make FormModel.")
+                Logger.featureFormView.error(
+                    "Couldn't get GlobalID to make FormModel."
+                )
                 return nil
             }
             let newModel = FeatureFormView.FormModel(
@@ -422,13 +425,17 @@ public extension FeatureFormView {
         private func evaluateExpressions() async {
             let expressionsEvaluationErrors = try? await group.evaluateExpressions()
             if !(expressionsEvaluationErrors?.isEmpty ?? true) {
-                Logger.featureFormView.warning("Expression evaluation error: \(expressionsEvaluationErrors.debugDescription)")
+                Logger.featureFormView.warning(
+                    "Expression evaluation error: \(expressionsEvaluationErrors.debugDescription)"
+                )
             }
         }
         
         /// Selects the provided form model.
         /// - Parameters:
         ///   - model: The model for the form to select.
+        ///   - recordNavigation: A Boolean value indicating whether the selection should
+        ///   be tracked in the back stack.
         ///   - clearHistory: A Boolean value indicating whether the selection should reset
         ///   the back stack.
         private func select(model: FormModel, clearHistory: Bool = false) {
