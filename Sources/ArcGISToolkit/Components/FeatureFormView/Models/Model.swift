@@ -191,20 +191,18 @@ public extension FeatureFormView {
         /// - Parameter ignoreEdits: A Boolean value indicating if the user should be
         /// warned of unsaved edits before discarding.
         func discard(ignoreEdits: Bool = false) {
-            let discard = { [weak self] in
-                self?.taskForDiscarding?.cancel()
-                self?.taskForDiscarding = Task {
-                    try? await self?.group.discardEdits()
-                    self?.reportEditingEvent(.discarded)
-                    if self?.isPresented != nil {
-                        self?.isPresented = false
-                    }
-                }
-            }
             if groupHasEdits && !ignoreEdits {
                 alertForUnsavedEditsIsPresented = true
             } else {
-                _ = discard()
+                taskForDiscarding?.cancel()
+                taskForDiscarding = Task { [weak self] in
+                    guard let self else { return }
+                    try? await self.group.discardEdits()
+                    self.reportEditingEvent(.discarded)
+                    if self.isPresented != nil {
+                        self.isPresented = false
+                    }
+                }
             }
         }
         
