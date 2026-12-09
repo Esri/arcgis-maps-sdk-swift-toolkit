@@ -78,7 +78,9 @@ public extension FeatureFormView {
                 do {
                     try group.removeForm(form)
                 } catch {
-                    Logger.featureFormView.error("\(error.localizedDescription)")
+                    Logger.featureFormView.error(
+                        "Failed to remove form from group. \(error.localizedDescription)"
+                    )
                 }
             }
         }
