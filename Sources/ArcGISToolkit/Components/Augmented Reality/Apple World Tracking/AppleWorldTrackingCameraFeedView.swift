@@ -36,32 +36,27 @@ public struct AppleWorldTrackingCameraFeedView: View {
     
     /// The handler that processes camera and tracking updates for the active
     /// tracking mode.
-    @State private var feedHandler: any AppleCameraFeedHandler
+    @State private var feedHandler: (any AppleCameraFeedHandler)?
     
     /// Creates a camera feed view for the specified world-scale context.
     /// - Parameter context: The context used to access provider state and
     /// update scene localization.
     public init(context: WorldScaleSceneView<AppleWorldTracking>.Context) {
         self.context = context
-        _feedHandler = State(
-            initialValue: Self.makeHandler(
-                context: context,
-                isGeoTrackingActive: context.provider.isGeoTrackingActive
-            )
-        )
     }
     
     public var body: some View {
         SwiftUIARView(sessionProvider: context.provider.arSessionProvider)
             .onDidUpdateFrame { _, frame in
-                feedHandler.handleFrame(
+                handler().handleFrame(
                     frame.camera,
                     sceneCamera: currentCameraWrapper.camera
                 )
             }
             .onDidChangeGeoTrackingStatus { _, status in
-                guard context.provider.isGeoTrackingActive else { return }
-                feedHandler.handleGeoTrackingStatus(status)
+                let isGeoTrackingActive = context.provider.isGeoTrackingActive
+                guard isGeoTrackingActive else { return }
+                handler().handleGeoTrackingStatus(status)
                 onGeoTrackingStatusChangedAction?(status)
             }
             .onCameraDidChangeTrackingState { _, newTrackingState in
@@ -69,7 +64,7 @@ public struct AppleWorldTrackingCameraFeedView: View {
             }
             .task {
                 for await location in context.provider.dataSource.locations {
-                    feedHandler.updateLocation(
+                    handler().updateLocation(
                         location,
                         sceneCamera: currentCameraWrapper.camera
                     )
@@ -78,18 +73,36 @@ public struct AppleWorldTrackingCameraFeedView: View {
             .task(id: context.provider.isGeoTrackingActive) {
                 guard context.provider.isGeoTrackingActive else { return }
                 for await heading in context.provider.dataSource.headings {
-                    feedHandler.updateHeading(heading)
+                    handler().updateHeading(heading)
                 }
             }
-            .onChange(of: context.provider.isGeoTrackingActive) { _, isGeoTrackingActive in
-                context.resetLocalization()
-                feedHandler = Self.makeHandler(
-                    context: context,
-                    isGeoTrackingActive: isGeoTrackingActive
-                )
+            .onChange(
+                of: context.provider.isGeoTrackingActive,
+                initial: true
+            ) { oldValue, isGeoTrackingActive in
+                if oldValue != isGeoTrackingActive {
+                    context.resetLocalization()
+                }
+                _ = handler()
             }
     }
     
+    /// Returns the handler for the provider's current tracking mode, creating it if needed.
+    /// - Returns: The handler for the current tracking mode.
+    private func handler() -> any AppleCameraFeedHandler {
+        let isGeoTrackingActive = context.provider.isGeoTrackingActive
+        if let feedHandler,
+           (feedHandler is GeoTrackingCameraFeedHandler) == isGeoTrackingActive {
+            return feedHandler
+        }
+        let handler = Self.makeHandler(
+            context: context,
+            isGeoTrackingActive: isGeoTrackingActive
+        )
+        feedHandler = handler
+        return handler
+    }
+
     /// Creates the feed handler for the active tracking mode.
     private static func makeHandler(
         context: WorldScaleSceneView<AppleWorldTracking>.Context,
