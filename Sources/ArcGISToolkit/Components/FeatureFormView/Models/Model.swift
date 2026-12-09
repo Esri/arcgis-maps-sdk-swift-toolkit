@@ -395,7 +395,7 @@ public extension FeatureFormView {
         /// The total error count of all forms within the group factoring in the
         /// ``FeatureFormView/GeometryStatus`` of each underlying feature.
         var totalErrorCount: Int {
-            formModels.values.map({ $0.errorCount }).reduce(0, +)
+            formModels.values.map(\.errorCount).reduce(0, +)
         }
         
         // MARK: Private members
