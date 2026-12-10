@@ -19,7 +19,7 @@ extension FeatureFormView {
     /// A view to inspect and delete a utility network association.
     struct UtilityAssociationDetailsView: View {
         /// The model for the feature form which presented this view.
-        @Environment(FeatureFormView.FormModel.self) var formModel
+        @Environment(FormModel.self) var formModel
         
         /// A Boolean value indicating whether the element is editable.
         @State private var isEditable = false

@@ -75,7 +75,9 @@ public extension FeatureFormView {
                 do {
                     try group.removeForm(form)
                 } catch {
-                    Logger.featureFormView.error("\(error.localizedDescription)")
+                    Logger.featureFormView.error(
+                        "Failed to remove form from group. \(error.localizedDescription)"
+                    )
                 }
             }
         }
@@ -111,7 +113,7 @@ public extension FeatureFormView {
                     !model.createdViaUtilityAssociation
                     || model.hasAttributeOrGeometryEdits
                 }
-            .map(\.featureForm)
+                .map(\.featureForm)
         }
         
         /// The form selected in the component.
@@ -188,20 +190,18 @@ public extension FeatureFormView {
         /// - Parameter ignoreEdits: A Boolean value indicating if the user should be
         /// warned of unsaved edits before discarding.
         func discard(ignoreEdits: Bool = false) {
-            let discard = { [weak self] in
-                self?.taskForDiscarding?.cancel()
-                self?.taskForDiscarding = Task {
-                    try? await self?.group.discardEdits()
-                    self?.reportEditingEvent(.discarded)
-                    if self?.isPresented != nil {
-                        self?.isPresented = false
-                    }
-                }
-            }
             if groupHasEdits && !ignoreEdits {
                 alertForUnsavedEditsIsPresented = true
             } else {
-                _ = discard()
+                taskForDiscarding?.cancel()
+                taskForDiscarding = Task { [weak self] in
+                    guard let self else { return }
+                    try? await self.group.discardEdits()
+                    self.reportEditingEvent(.discarded)
+                    if self.isPresented != nil {
+                        self.isPresented = false
+                    }
+                }
             }
         }
         
@@ -337,7 +337,7 @@ public extension FeatureFormView {
         
         /// A Boolean value indicating if the group has any forms with edits.
         var groupHasEdits: Bool {
-            formModels.contains(where: { $0.value.hasAttributeOrGeometryEdits })
+            formModels.contains { $0.value.hasAttributeOrGeometryEdits }
         }
         
         /// A Boolean value indicating if the group has any forms with validation errors.
@@ -395,7 +395,7 @@ public extension FeatureFormView {
         /// The total error count of all forms within the group factoring in the
         /// ``FeatureFormView/GeometryStatus`` of each underlying feature.
         var totalErrorCount: Int {
-            formModels.values.map({ $0.errorCount }).reduce(0, +)
+            formModels.values.map(\.errorCount).reduce(0, +)
         }
         
         // MARK: Private members
@@ -410,8 +410,8 @@ public extension FeatureFormView {
                 select(form: onlyForm)
             }
             
-            taskForInitialEvaluation = Task {
-                await evaluateExpressions()
+            taskForInitialEvaluation = Task { [weak self] in
+                await self?.evaluateExpressions()
             }
         }
         
@@ -431,7 +431,7 @@ public extension FeatureFormView {
                 )
                 return nil
             }
-            let newModel = FeatureFormView.FormModel(
+            let newModel = FormModel(
                 featureForm: form,
                 createdViaUtilityAssociation: isAssociation
             )
@@ -495,7 +495,7 @@ public extension FeatureFormView {
         private let (eventStream, eventStreamContinuation) = AsyncStream.makeStream(of: Event.self)
         
         /// Form view models, keyed by feature global IDs.
-        private var formModels: [UUID: FeatureFormView.FormModel] = [:]
+        private var formModels: [UUID: FormModel] = [:]
         
         /// The underlying feature form group.
         private let group: FeatureFormGroup
@@ -513,6 +513,6 @@ public extension FeatureFormView {
         private var taskForSaving: Task<Void, Never>?
         
         /// The internally managed validation error visibility.
-        private var validationErrorVisibilityInternal = FeatureFormView.ValidationErrorVisibility.automatic
+        private var validationErrorVisibilityInternal = ValidationErrorVisibility.automatic
     }
 }

@@ -24,7 +24,7 @@ extension View {
 private extension FeatureFormView {
     struct Toolbar: ViewModifier {
         /// The model for the feature form view.
-        @Environment(FeatureFormView.Model.self) var groupModel
+        @Environment(Model.self) var groupModel
         
         /// A Boolean value indicating whether multi-form mode is active.
         ///
@@ -36,7 +36,7 @@ private extension FeatureFormView {
             content
                 .navigationBarBackButtonHidden()
                 .navigationBarTitleDisplayMode(.inline)
-                .onChange(of: groupModel.forms.count, initial: false) {
+                .onChange(of: groupModel.forms.count) {
                     Task {
                         // A small delay allows the group icon to come into view
                         // before we animate it.
@@ -216,7 +216,7 @@ private extension FeatureFormView.Model {
 }
 
 private extension ToolbarContent {
-    @ToolbarContentBuilder
+    @ContentBuilder
     func sharedBackgroundHidden() -> some ToolbarContent {
 #if !os(visionOS)
         if #available(iOS 26.0, *) {

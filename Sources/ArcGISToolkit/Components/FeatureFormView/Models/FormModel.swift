@@ -70,7 +70,7 @@ extension FeatureFormView {
         }
         
         /// The navigation path for the destinations this form can open.
-        var navigationPath: [FeatureFormView.NavigationPathItem] = []
+        var navigationPath: [NavigationPathItem] = []
         
         /// The set of all elements which previously held focus.
         var previouslyFocusedElements = Set<FormElement>()

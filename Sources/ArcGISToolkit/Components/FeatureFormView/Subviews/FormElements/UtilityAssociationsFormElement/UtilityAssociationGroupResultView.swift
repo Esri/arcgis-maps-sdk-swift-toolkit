@@ -19,9 +19,9 @@ extension FeatureFormView {
     /// A view for a utility association group result.
     struct UtilityAssociationGroupResultView: View {
         /// The model for the feature form view.
-        @Environment(FeatureFormView.Model.self) var groupModel
+        @Environment(Model.self) var groupModel
         /// The model for the feature form which presented this view.
-        @Environment(FeatureFormView.FormModel.self) var formModel
+        @Environment(FormModel.self) var formModel
         
         /// The association to be potentially removed.
         @State private var associationPendingRemoval: UtilityAssociation?
@@ -114,7 +114,7 @@ extension FeatureFormView {
                 ShowOnMapButton(feature: result.associatedFeature)
                 Button {
                     formModel.navigationPath.append(
-                        FeatureFormView.NavigationPathItem.utilityAssociationDetailsView(
+                        NavigationPathItem.utilityAssociationDetailsView(
                             form,
                             element,
                             result
