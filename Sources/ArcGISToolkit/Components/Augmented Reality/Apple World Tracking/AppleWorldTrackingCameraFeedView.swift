@@ -87,11 +87,13 @@ public struct AppleWorldTrackingCameraFeedView: View {
                 if oldValue != isGeoTrackingActive {
                     context.resetLocalization()
                 }
-                _ = handler()
             }
     }
     
     /// Returns the handler for the provider's current tracking mode, creating it if needed.
+    /// Callbacks may arrive before the initial mode observer runs. Creating the
+    /// handler on demand avoids dropping an initial geo-tracking status, which
+    /// could otherwise leave the scene unlocalized.
     /// - Returns: The handler for the current tracking mode.
     private func handler() -> any AppleCameraFeedHandler {
         let isGeoTrackingActive = context.provider.isGeoTrackingActive
