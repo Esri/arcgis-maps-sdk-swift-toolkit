@@ -86,6 +86,7 @@ public struct AppleWorldTrackingCameraFeedView: View {
             ) { oldValue, isGeoTrackingActive in
                 if oldValue != isGeoTrackingActive {
                     context.resetLocalization()
+                    feedHandler = nil
                 }
             }
     }
@@ -96,14 +97,12 @@ public struct AppleWorldTrackingCameraFeedView: View {
     /// could otherwise leave the scene unlocalized.
     /// - Returns: The handler for the current tracking mode.
     private func handler() -> any AppleCameraFeedHandler {
-        let isGeoTrackingActive = context.provider.isGeoTrackingActive
-        if let feedHandler,
-           (feedHandler is GeoTrackingCameraFeedHandler) == isGeoTrackingActive {
+        if let feedHandler {
             return feedHandler
         }
         let handler = Self.makeHandler(
             context: context,
-            isGeoTrackingActive: isGeoTrackingActive
+            isGeoTrackingActive: context.provider.isGeoTrackingActive
         )
         feedHandler = handler
         return handler
