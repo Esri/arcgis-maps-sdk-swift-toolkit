@@ -458,10 +458,7 @@ extension WorldScaleSceneView.Context {
     /// - Parameter origin: The geographic camera at the localization origin.
     private func setLocalizationOrigin(_ origin: Camera) {
         localizationOrigin = origin
-        cameraController.originCamera = calibratedOriginCamera(
-            from: origin,
-            calibration: calibration
-        )
+        cameraController.originCamera = origin.applying(calibration: calibration)
     }
 }
 
@@ -600,38 +597,33 @@ private extension WorldScaleSceneView {
     /// Reapplies the current calibration to the stored localization origin.
     func applyCalibration() {
         guard isLocalized, let localizationOrigin else { return }
-        cameraController.originCamera = calibratedOriginCamera(
-            from: localizationOrigin,
-            calibration: calibration
-        )
+        cameraController.originCamera = localizationOrigin.applying(calibration: calibration)
     }
 }
 
-/// Returns the localization origin adjusted by the supplied calibration.
-/// - Parameters:
-///   - originCamera: The geographic camera at the localization origin.
-///   - calibration: The calibration corrections to apply.
-private func calibratedOriginCamera(
-    from originCamera: Camera,
-    calibration: Calibration
-) -> Camera {
-    originCamera
-        .rotatedTo(
-            heading: originCamera.heading + calibration.totalHeadingCorrection,
-            pitch: originCamera.pitch,
-            roll: originCamera.roll
+@available(macCatalyst, unavailable)
+@available(visionOS, unavailable)
+private extension Camera {
+    /// Returns this camera adjusted by the supplied calibration.
+    /// - Parameter calibration: The calibration corrections to apply.
+    func applying(calibration: Calibration) -> Camera {
+        rotatedTo(
+            heading: heading + calibration.totalHeadingCorrection,
+            pitch: pitch,
+            roll: roll
         )
         .elevated(by: calibration.totalElevationCorrection)
+    }
 }
 
+@available(macCatalyst, unavailable)
+@available(visionOS, unavailable)
 extension ARCamera {
     /// Returns pitch and roll values for an ArcGIS camera, adjusted for an
     /// interface orientation.
     /// - Parameter orientation: The interface orientation used to interpret the camera transform.
     /// - Returns: The pitch and roll in degrees using ArcGIS camera conventions.
     /// - Since: 300.3
-    @available(macCatalyst, unavailable)
-    @available(visionOS, unavailable)
     func pitchAndRoll(
         for orientation: InterfaceOrientation
     ) -> (pitch: Double, roll: Double) {
