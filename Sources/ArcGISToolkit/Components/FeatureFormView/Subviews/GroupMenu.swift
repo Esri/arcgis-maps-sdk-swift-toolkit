@@ -20,7 +20,7 @@ extension FeatureFormView {
     /// that allows saving or discarding the entire group.
     struct GroupMenu: View {
         /// The model for the feature form view.
-        @Environment(FeatureFormView.Model.self) var groupModel
+        @Environment(Model.self) var groupModel
         
         var body: some View {
             List {

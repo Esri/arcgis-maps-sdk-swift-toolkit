@@ -19,9 +19,9 @@ extension FeatureFormView {
     /// A view for a utility associations filter result.
     struct UtilityAssociationsFilterResultView: View {
         /// The model for the feature form which presented this view.
-        @Environment(FeatureFormView.FormModel.self) var formModel
+        @Environment(FormModel.self) var formModel
         /// The model for the feature form view.
-        @Environment(FeatureFormView.Model.self) private var groupModel
+        @Environment(Model.self) private var groupModel
         
         /// A Boolean value indicating whether the element is editable.
         @State private var isEditable = false
@@ -67,7 +67,7 @@ extension FeatureFormView {
                         ForEach(groupResults, id: \.name) { groupResult in
                             Button {
                                 groupModel.navigationPath.append(
-                                    FeatureFormView.NavigationPathItem.utilityAssociationGroupResultView(
+                                    NavigationPathItem.utilityAssociationGroupResultView(
                                         form,
                                         element,
                                         filter,
@@ -103,7 +103,7 @@ extension FeatureFormView {
         var addAssociationButton: some View {
             Button {
                 groupModel.navigationPath.append(
-                    FeatureFormView.NavigationPathItem.utilityAssociationFeatureSourcesView(
+                    NavigationPathItem.utilityAssociationFeatureSourcesView(
                         form,
                         element,
                         filter

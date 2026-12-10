@@ -19,9 +19,9 @@ extension FeatureFormView {
     /// A view to choose a feature source when selecting a feature to create a utility association with.
     struct UtilityAssociationFeatureCandidatesView: View {
         /// The model for the feature form which presented this view.
-        @Environment(FeatureFormView.FormModel.self) var formModel
+        @Environment(FormModel.self) var formModel
         /// The model for the feature form view.
-        @Environment(FeatureFormView.Model.self) private var groupModel
+        @Environment(Model.self) private var groupModel
         
         /// The candidates that can be used to create an association.
         @State private var candidates: [UtilityAssociationFeatureCandidate] = []
@@ -133,7 +133,7 @@ extension FeatureFormView {
                 ForEach(filteredCandidates, id: \.feature.globalID) { candidate in
                     Button {
                         groupModel.navigationPath.append(
-                            FeatureFormView.NavigationPathItem.utilityAssociationCreationView(
+                            NavigationPathItem.utilityAssociationCreationView(
                                 form,
                                 element,
                                 filter,

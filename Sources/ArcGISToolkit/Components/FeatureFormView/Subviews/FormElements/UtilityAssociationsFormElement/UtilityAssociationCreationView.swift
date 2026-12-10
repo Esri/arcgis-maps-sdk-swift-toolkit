@@ -21,9 +21,9 @@ extension FeatureFormView {
     /// A view to configure and add a utility network association.
     struct UtilityAssociationCreationView: View {
         /// The model for the feature form.
-        @Environment(FeatureFormView.FormModel.self) var formModel
+        @Environment(FormModel.self) var formModel
         /// The model for the feature form view.
-        @Environment(FeatureFormView.Model.self) private var groupModel
+        @Environment(Model.self) private var groupModel
         
         /// The error to be presented when adding an association failed.
         @State private var addAssociationError: AddAssociationError?

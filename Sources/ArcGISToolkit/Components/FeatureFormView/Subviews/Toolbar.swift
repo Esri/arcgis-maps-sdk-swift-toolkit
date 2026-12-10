@@ -24,7 +24,7 @@ extension View {
 private extension FeatureFormView {
     struct Toolbar: ViewModifier {
         /// The model for the feature form view.
-        @Environment(FeatureFormView.Model.self) var groupModel
+        @Environment(Model.self) var groupModel
         
         func body(content: Content) -> some View {
             content
@@ -117,7 +117,7 @@ private extension FeatureFormView.Model {
 }
 
 private extension ToolbarContent {
-    @ToolbarContentBuilder
+    @ContentBuilder
     func sharedBackgroundHidden() -> some ToolbarContent {
 #if !os(visionOS)
         if #available(iOS 26.0, *) {

@@ -18,9 +18,9 @@ import SwiftUI
 extension FeatureFormView {
     struct FormView: View {
         /// The model for the stack view containing the form.
-        @Environment(FeatureFormView.FormModel.self) var formModel
+        @Environment(FormModel.self) var formModel
         /// The model for the feature form view.
-        @Environment(FeatureFormView.Model.self) private var groupModel
+        @Environment(Model.self) private var groupModel
         
         var body: some View {
             ScrollViewReader { scrollView in
