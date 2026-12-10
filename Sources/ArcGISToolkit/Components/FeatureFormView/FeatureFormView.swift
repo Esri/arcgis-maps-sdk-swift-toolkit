@@ -75,11 +75,11 @@ import UniformTypeIdentifiers
 /// - Since: 200.4
 public struct FeatureFormView: View {
     private let isPresented: Binding<Bool>?
-    private let providedModel: FeatureFormView.Model?
+    private let providedModel: Model?
     
     /// A model created for the user when ``FeatureFormView.init(root:isPresented:)``
     /// is used.
-    @State private var legacyModel: FeatureFormView.Model?
+    @State private var legacyModel: Model?
     
     /// The feature form view customization options to allow clients.
     var customization: Customization?
@@ -126,7 +126,7 @@ public struct FeatureFormView: View {
     }
     
     /// Coalesces the provided or legacy model into one property.
-    var model: FeatureFormView.Model! {
+    var model: Model! {
         providedModel ?? legacyModel
     }
 }
