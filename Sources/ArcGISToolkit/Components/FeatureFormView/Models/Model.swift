@@ -451,8 +451,8 @@ public extension FeatureFormView {
         /// The async stream of events.
         private let (eventStream, eventStreamContinuation) = AsyncStream.makeStream(of: Event.self)
         
-        /// Form view models, keyed by feature global IDs.
-        private var formModels: [UUID: FormModel] = [:]
+        /// Form models, keyed by the object identifier of their underlying feature form.
+        private var formModels: [ObjectIdentifier: FormModel] = [:]
         
         /// The underlying feature form group.
         private let group: FeatureFormGroup
