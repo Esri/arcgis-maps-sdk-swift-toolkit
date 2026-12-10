@@ -86,7 +86,7 @@ extension FeatureFormView {
         
         /// The model for the underlying form.
         var formModel: FeatureFormView.FormModel {
-            groupModel.formModel(id: ObjectIdentifier(item.form))!
+            groupModel.formModel(for: item.form)!
         }
     }
 }

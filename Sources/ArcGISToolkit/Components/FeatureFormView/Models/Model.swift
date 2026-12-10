@@ -94,7 +94,7 @@ public extension FeatureFormView {
             for form: FeatureForm,
             status: GeometryStatus?
         ) {
-            formModel(id: ObjectIdentifier(form))?.geometryStatus = status
+            formModel(for: form)?.geometryStatus = status
         }
         
         /// A stream of ``FeatureFormView/Event``s.
@@ -194,13 +194,14 @@ public extension FeatureFormView {
             }
         }
         
-        /// Returns a form model for a form in the group with a matching object ID.
+        /// Returns a form model for a form in the group.
         ///
         /// If no such model exists in the set of form models but the form is in the group, a new
         /// model is created and added to the set before being returned.
-        /// - Parameter globalID: The global ID of a feature.
+        /// - Parameter form: The form the model is requested for.
         /// - Returns: The matching form model.
-        func formModel(id objectID: ObjectIdentifier) -> FormModel? {
+        func formModel(for form: FeatureForm) -> FormModel? {
+            let objectID = ObjectIdentifier(form)
             if let model = formModels[objectID] {
                 return model
             } else if let groupMember = group.forms.first(
@@ -280,7 +281,7 @@ public extension FeatureFormView {
         ///   - clearHistory: A Boolean value indicating whether the selection should reset
         ///   the navigation path.
         func select(form: FeatureForm, clearHistory: Bool = false) {
-            if let model = formModel(id: ObjectIdentifier(form)) {
+            if let model = formModel(for: form) {
                 select(model: model, clearHistory: clearHistory)
             }
         }
@@ -363,7 +364,7 @@ public extension FeatureFormView {
         /// The model for the selected form.
         var selectedModel: FormModel? {
             if let presentedForm = navigationPath.last?.form {
-                return formModel(id: ObjectIdentifier(presentedForm))
+                return formModel(for: presentedForm)
             } else {
                 return nil
             }
