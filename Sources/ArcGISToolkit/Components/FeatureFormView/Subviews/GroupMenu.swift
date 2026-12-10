@@ -66,8 +66,7 @@ extension FeatureFormView {
         /// - Parameter form: The underlying form.
         func formButton(_ form: FeatureForm) -> some View {
             Label {
-                if let globalID = form.feature.globalID,
-                   let model = groupModel.formModel(id: globalID) {
+                if let model = groupModel.formModel(id: ObjectIdentifier(form)) {
                     NavigationLink(value: NavigationPathItem.form(form)) {
                         formButtonLabel(model)
                             .badge(formButtonBadgeCount(model))
