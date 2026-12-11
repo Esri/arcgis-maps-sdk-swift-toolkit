@@ -2436,7 +2436,6 @@ private extension XCUIApplication {
             filterElementsField.assertExistenceAndTap()
         }
         filterElementsField.typeText(text)
-        buttons["Search"].assertExistenceAndTap()
     }
 }
 
