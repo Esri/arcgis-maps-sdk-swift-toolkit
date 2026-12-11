@@ -23,23 +23,21 @@ extension FeatureFormView {
         @Environment(Model.self) var groupModel
         
         var body: some View {
-            NavigationStack {
-                List {
-                    if groupModel.forms.isEmpty {
-                        noFormsView
-                    } else {
-                        formButtons
-                    }
+            List {
+                if groupModel.forms.isEmpty {
+                    noFormsView
+                } else {
+                    formButtons
                 }
-                .navigationTitle(
-                    Text(
-                        "Features",
-                        bundle: .toolkitModule,
-                        comment: "A navigation title for a list of features."
-                    )
-                )
-                .featureFormToolbar()
             }
+            .navigationTitle(
+                Text(
+                    "Features",
+                    bundle: .toolkitModule,
+                    comment: "A navigation title for a list of features."
+                )
+            )
+            .featureFormToolbar()
         }
         
         /// A view shown when no forms are in the underlying `FeatureFormGroup`.
@@ -49,8 +47,8 @@ extension FeatureFormView {
                     "No forms",
                     bundle: .toolkitModule,
                     comment: """
-                        A label communicating that no feature forms \
-                        have been added to a feature form view.
+                        A label communicating that no feature forms have been \
+                        added to a feature form view.
                         """
                 )
             }
@@ -70,16 +68,12 @@ extension FeatureFormView {
             Label {
                 if let globalID = form.feature.globalID,
                    let model = groupModel.formModel(id: globalID) {
-                    Button {
-                        withAnimation {
-                            groupModel.select(form: form, clearHistory: true)
-                        }
-                    } label: {
+                    NavigationLink(value: NavigationPathItem.form(form)) {
                         formButtonLabel(model)
+                            .badge(formButtonBadgeCount(model))
+                            .badgeProminence(.increased)
+                            .foregroundStyle(.primary)
                     }
-                    .badge(formButtonBadgeCount(model))
-                    .badgeProminence(.increased)
-                    .foregroundStyle(.primary)
                 }
             } icon: {
                 FeatureSymbolView(feature: form.feature)
@@ -107,9 +101,9 @@ extension FeatureFormView {
                         "\(formModel.title), Visited",
                         bundle: .toolkitModule,
                         comment: """
-                                A label for a feature who's form has been
-                                visited.
-                                """
+                            A label for a feature who's form has been \
+                            visited.
+                            """
                     ),
                     isEnabled: formModel.visited
                 )

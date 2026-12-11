@@ -67,6 +67,8 @@ extension FeatureFormView {
     private struct Row: View {
         /// The model for the feature form which presented this view.
         @Environment(FormModel.self) private var formModel
+        /// The model for the feature form view.
+        @Environment(Model.self) private var groupModel
         
         /// The model containing the latest association filter results.
         let associationsFilterResultsModel: AssociationsFilterResultsModel?
@@ -84,7 +86,7 @@ extension FeatureFormView {
         
         var body: some View {
             Button {
-                formModel.navigationPath.append(
+                groupModel.navigationPath.append(
                     NavigationPathItem.utilityAssociationFilterResultView(
                         formModel.featureForm,
                         element,
