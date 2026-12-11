@@ -16,9 +16,9 @@ import XCTest
 
 @MainActor
 final class FeatureFormViewTests: XCTestCase {
-//    override func setUp() async throws {
-//        continueAfterFailure = false
-//    }
+    override func setUp() async throws {
+        continueAfterFailure = false
+    }
     
     func assertFormOpened(titleElement: XCUIElement) {
         XCTAssertTrue(
@@ -2435,7 +2435,7 @@ private extension XCUIApplication {
             clearElementFilter()
             filterElementsField.assertExistenceAndTap()
         }
-        filterElementsField.typeText(text)
+        filterElementsField.typeText("\(text)\n")
     }
 }
 
