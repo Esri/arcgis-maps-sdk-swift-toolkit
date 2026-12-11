@@ -623,8 +623,7 @@ through auto-pan modes. */
 /* A label in reference to a specific utility network. */
 "Network" = "Network";
 
-/* A navigation title for a page listing
-data sources in a utility network. */
+/* A navigation title for a page listing data sources in a utility network. */
 "Network Data Source" = "Network Data Source";
 
 /* A navigation title for a view to create a new association in. */
