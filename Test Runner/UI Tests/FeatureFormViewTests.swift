@@ -2436,7 +2436,7 @@ private extension XCUIApplication {
             filterElementsField.assertExistenceAndTap()
         }
         filterElementsField.typeText(text)
-        filterElementsField.typeText("\n")
+        typeKey(.enter, modifierFlags: [])
     }
 }
 
