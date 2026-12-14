@@ -27,6 +27,8 @@ public extension FeatureFormView {
         /// Initializes a model for the view, creating a `FeatureFormGroup` with the provided
         /// forms.
         /// - Parameter forms: The initial set of forms to be edited in the view.
+        /// - Returns: An initialized model, or `nil` if any of the forms have already been used
+        /// to initialize another model.
         public convenience init?(forms: [FeatureForm] = []) {
             guard let group = FeatureFormGroup(forms: forms) else { return nil }
             self.init(group: group)
@@ -40,6 +42,7 @@ public extension FeatureFormView {
         /// template feature creation set is provided, even if no other edits have been made.
         /// - Parameter featureCreationSet: The set to create the underlying
         /// `FeatureFormGroup` with.
+        /// - Returns: An initialized model.
         public convenience init(
             featureCreationSet: SharedTemplateFeatureCreationSet
         ) {
@@ -55,9 +58,9 @@ public extension FeatureFormView {
         /// - Note: This can not be used when the model was created with a
         /// `SharedTemplateFeatureCreationSet`. When it was, the underlying group is
         /// considered final.
-        public func add(form: FeatureForm, select: Bool = false) {
+        public func add(_ form: FeatureForm, select: Bool = false) {
             guard !groupIsFinal else { return }
-            add(form: form, select: select, recordAsBrowsed: false)
+            add(form, select: select, recordAsBrowsed: false)
         }
         
         /// Resets the model, clearing all added forms.
@@ -87,12 +90,12 @@ public extension FeatureFormView {
         /// ``FeatureFormView/GeometryStatus/valid`` are provided, the component
         /// considers the form edited. If `.none`, the component considers the form not-edited.
         /// - Parameters:
-        ///   - form: The form to set the geometry status for.
         ///   - status: The geometry status of the in-memory feature for the provided form.
+        ///   - form: The form to set the geometry status for.
         /// - Since: 300.3
         public func setGeometryStatus(
-            for form: FeatureForm,
-            status: GeometryStatus?
+            _ status: GeometryStatus?,
+            for form: FeatureForm
         ) {
             formModel(for: form)?.geometryStatus = status
         }
@@ -117,8 +120,7 @@ public extension FeatureFormView {
         ///
         /// `nil` when no form is selected and the group menu is showing.
         public var selectedForm: FeatureForm? {
-            guard let selectedModel else { return nil }
-            return selectedModel.featureForm
+            selectedModel?.featureForm
         }
         
         /// The visibility of validation errors in the form(s).
@@ -140,11 +142,11 @@ public extension FeatureFormView {
         ///   ``selectedForm``.
         ///   - recordAsBrowsed: A Boolean value indicating whether the add is happening as
         ///   a result of browsing utility associations in a form.
-        func add(form: FeatureForm, select: Bool, recordAsBrowsed: Bool) {
+        func add(_ form: FeatureForm, select: Bool, recordAsBrowsed: Bool) {
             defer {
                 // Select the form, if directed, or if no form is already selected.
                 if select || selectedModel == nil {
-                    self.select(form: form)
+                    self.select(form)
                 }
             }
             
@@ -202,14 +204,14 @@ public extension FeatureFormView {
         /// - Returns: The matching form model.
         func formModel(for form: FeatureForm) -> FormModel? {
             let objectID = ObjectIdentifier(form)
-            if let model = formModels[objectID] {
-                return model
+            return if let model = formModels[objectID] {
+                model
             } else if let groupMember = group.forms.first(
                 where: { ObjectIdentifier($0) == objectID }
             ) {
-                return addFormModel(groupMember)
+                addFormModel(groupMember)
             } else {
-                return nil
+                nil
             }
         }
         
@@ -270,7 +272,6 @@ public extension FeatureFormView {
                 } catch {
                     finishEditsError = error
                     reportEditingEvent(.saveFailed(SaveError.failedToFinishEditing))
-                    return
                 }
             }
         }
@@ -280,9 +281,9 @@ public extension FeatureFormView {
         ///   - form: The form to select.
         ///   - clearHistory: A Boolean value indicating whether the selection should reset
         ///   the navigation path.
-        func select(form: FeatureForm, clearHistory: Bool = false) {
+        func select(_ form: FeatureForm, clearHistory: Bool = false) {
             if let model = formModel(for: form) {
-                select(model: model, clearHistory: clearHistory)
+                select(model, clearHistory: clearHistory)
             }
         }
         
@@ -385,7 +386,7 @@ public extension FeatureFormView {
             
             // If the group has a single form, select it.
             if group.forms.count == 1, let onlyForm = group.forms.first {
-                select(form: onlyForm)
+                select(onlyForm)
             }
             
             taskForInitialEvaluation = Task { [weak self] in
@@ -429,11 +430,9 @@ public extension FeatureFormView {
         /// Selects the provided form model.
         /// - Parameters:
         ///   - model: The model for the form to select.
-        ///   - recordNavigation: A Boolean value indicating whether the selection should
-        ///   be tracked in the back stack.
         ///   - clearHistory: A Boolean value indicating whether the selection should reset
         ///   the back stack.
-        private func select(model: FormModel, clearHistory: Bool = false) {
+        private func select(_ model: FormModel, clearHistory: Bool = false) {
             guard model.featureGlobalID != selectedModel?.featureGlobalID else { return }
             let newItem = NavigationPathItem.form(model.featureForm)
             if clearHistory {
