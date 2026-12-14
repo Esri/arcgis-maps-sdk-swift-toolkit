@@ -297,7 +297,6 @@ public extension FeatureFormView {
                 } catch {
                     finishEditsError = error
                     reportEditingEvent(.saveFailed(SaveError.failedToFinishEditing))
-                    return
                 }
             }
         }
