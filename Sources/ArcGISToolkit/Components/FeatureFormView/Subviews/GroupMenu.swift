@@ -74,14 +74,14 @@ extension FeatureFormView {
             Label {
                 Button {
                     withAnimation {
-                        groupModel.select(form: form, clearHistory: true)
+                        groupModel.select(form, clearHistory: true)
                     }
                 } label: {
                     formButtonLabel(form)
                 }
                 .badge(
                     groupModel.allValidationErrorsAreVisible
-                    ? groupModel.totalErrorCountForForm(id: form.feature.globalID!)
+                    ? groupModel.totalErrorCount(forFormWithIdentifier: form.feature.globalID!)
                     : 0
                 )
                 .badgeProminence(.increased)
@@ -130,7 +130,7 @@ private extension FeatureFormView.Model {
     func unsavedEditsLabelIsVisible(_ form: FeatureForm) -> Bool {
         guard let id = form.feature.globalID else { return false }
         let hasEdits = formModel(id: id)?.hasAttributeOrGeometryEdits ?? false
-        let hasNoErrors = totalErrorCountForForm(id: id) == 0
+        let hasNoErrors = totalErrorCount(forFormWithIdentifier: id) == 0
         let validationErrorsAreVisible = allValidationErrorsAreVisible
         return hasEdits
         && (!validationErrorsAreVisible
