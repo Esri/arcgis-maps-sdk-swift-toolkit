@@ -319,7 +319,7 @@ public extension FeatureFormView {
         /// the underlying feature's geometry has been reported invalid.
         /// - Parameter globalID: The global ID of a feature.
         /// - Returns: The error count for the indicated form.
-        func totalErrorCountForForm(id globalID: UUID) -> Int {
+        func totalErrorCount(forFormWithIdentifier globalID: UUID) -> Int {
             formModel(id: globalID)?.errorCount ?? 0
         }
         
