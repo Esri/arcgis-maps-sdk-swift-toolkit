@@ -152,7 +152,7 @@ public extension FeatureFormView {
             defer {
                 // Select the form, if directed, or if no form is already selected.
                 if select || selectedModel == nil {
-                    self.select(form: form)
+                    self.select(form)
                 }
             }
             
@@ -305,7 +305,7 @@ public extension FeatureFormView {
         /// - Parameter form: The form to select.
         /// - Parameter clearHistory: A Boolean value indicating whether the selection
         /// should reset the back stack.
-        func select(form: FeatureForm, clearHistory: Bool = false) {
+        func select(_ form: FeatureForm, clearHistory: Bool = false) {
             guard let globalID = form.feature.globalID else { return }
             if let model = formModel(id: globalID) {
                 select(model: model, clearHistory: clearHistory)
@@ -408,7 +408,7 @@ public extension FeatureFormView {
             
             // If the group has a single form, select it.
             if group.forms.count == 1, let onlyForm = group.forms.first {
-                select(form: onlyForm)
+                select(onlyForm)
             }
             
             taskForInitialEvaluation = Task { [weak self] in
