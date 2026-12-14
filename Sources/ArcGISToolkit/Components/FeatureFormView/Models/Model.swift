@@ -61,7 +61,7 @@ public extension FeatureFormView {
         /// - Note: This can not be used when the model was created with a
         /// `SharedTemplateFeatureCreationSet`. When it was, the underlying group is
         /// considered final.
-        public func add(form: FeatureForm, select: Bool = false) {
+        public func add(_ form: FeatureForm, select: Bool = false) {
             guard group.featureCreationSet == nil else { return }
             add(form: form, select: select, recordAsBrowsed: false)
         }
