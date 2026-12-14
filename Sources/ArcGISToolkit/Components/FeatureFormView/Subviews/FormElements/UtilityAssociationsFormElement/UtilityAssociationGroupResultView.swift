@@ -148,7 +148,7 @@ extension FeatureFormView {
         func mainButton(for result: UtilityAssociationResult) -> some View {
             Button {
                 groupModel.add(
-                    form: FeatureForm(feature: result.associatedFeature),
+                    FeatureForm(feature: result.associatedFeature),
                     select: true,
                     recordAsBrowsed: true
                 )

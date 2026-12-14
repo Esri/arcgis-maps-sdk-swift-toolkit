@@ -63,7 +63,7 @@ public extension FeatureFormView {
         /// considered final.
         public func add(_ form: FeatureForm, select: Bool = false) {
             guard group.featureCreationSet == nil else { return }
-            add(form: form, select: select, recordAsBrowsed: false)
+            add(form, select: select, recordAsBrowsed: false)
         }
         
         /// Resets the model, clearing all added forms.
@@ -148,7 +148,7 @@ public extension FeatureFormView {
         ///   ``selectedForm``.
         ///   - recordAsBrowsed: A Boolean value indicating whether the add is happening as
         ///   a result of browsing utility associations in a form.
-        func add(form: FeatureForm, select: Bool, recordAsBrowsed: Bool) {
+        func add(_ form: FeatureForm, select: Bool, recordAsBrowsed: Bool) {
             defer {
                 // Select the form, if directed, or if no form is already selected.
                 if select || selectedModel == nil {
