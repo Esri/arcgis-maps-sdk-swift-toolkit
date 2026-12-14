@@ -41,7 +41,8 @@ public extension FeatureFormView {
         /// shared template feature creation set.
         /// - Parameter featureCreationSet: The set to create the underlying
         /// `FeatureFormGroup` with.
-        public convenience init?(
+        /// - Returns: An initialized model.
+        public convenience init(
             featureCreationSet: SharedTemplateFeatureCreationSet
         ) {
             fatalError("Not implemented.")
