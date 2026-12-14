@@ -27,6 +27,8 @@ public extension FeatureFormView {
         /// Initializes a model for the view, creating a `FeatureFormGroup` with the provided
         /// forms.
         /// - Parameter forms: The initial set of forms to be edited in the view.
+        /// - Returns: An initialized model, or `nil` if any of the forms have already been used
+        /// to initialize another model.
         public convenience init?(forms: [FeatureForm] = []) {
             guard let group = FeatureFormGroup(forms: forms) else { return nil }
             self.init(group: group)
