@@ -126,8 +126,7 @@ public extension FeatureFormView {
         ///
         /// `nil` when no form is selected and the group menu is showing.
         public var selectedForm: FeatureForm? {
-            guard let selectedModel else { return nil }
-            return selectedModel.featureForm
+            selectedModel?.featureForm
         }
         
         /// The visibility of validation errors in the form(s).
