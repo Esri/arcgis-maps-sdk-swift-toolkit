@@ -215,14 +215,14 @@ public extension FeatureFormView {
         /// - Parameter globalID: The global ID of a feature.
         /// - Returns: The matching form model.
         func formModel(id globalID: UUID) -> FormModel? {
-            if let model = formModels[globalID] {
-                return model
+            return if let model = formModels[globalID] {
+                model
             } else if let groupMember = group.forms.first(
                 where: { $0.feature.globalID == globalID }
             ) {
-                return addFormModel(groupMember)
+                addFormModel(groupMember)
             } else {
-                return nil
+                nil
             }
         }
         
