@@ -308,7 +308,7 @@ public extension FeatureFormView {
         func select(_ form: FeatureForm, clearHistory: Bool = false) {
             guard let globalID = form.feature.globalID else { return }
             if let model = formModel(id: globalID) {
-                select(model: model, clearHistory: clearHistory)
+                select(model, clearHistory: clearHistory)
             }
         }
         
@@ -459,7 +459,7 @@ public extension FeatureFormView {
                 return
             }
             let top = backStack.removeLast()
-            select(model: top, recordNavigation: false)
+            select(top, recordNavigation: false)
         }
         
         /// Selects the provided form.
@@ -470,7 +470,7 @@ public extension FeatureFormView {
         ///   - clearHistory: A Boolean value indicating whether the selection should reset
         ///   the back stack.
         private func select(
-            model: FormModel,
+            _ model: FormModel,
             recordNavigation: Bool = true,
             clearHistory: Bool = false
         ) {
