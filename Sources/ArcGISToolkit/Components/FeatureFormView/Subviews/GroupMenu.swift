@@ -72,7 +72,7 @@ extension FeatureFormView {
                    let model = groupModel.formModel(id: globalID) {
                     Button {
                         withAnimation {
-                            groupModel.select(form: form, clearHistory: true)
+                            groupModel.select(form, clearHistory: true)
                         }
                     } label: {
                         formButtonLabel(model)

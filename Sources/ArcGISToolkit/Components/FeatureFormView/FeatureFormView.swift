@@ -226,7 +226,7 @@ private extension View /* Alerts */ {
                 Text(
                     """
                     Finish editing failed.
-                    \(String(describing: error))
+                    \(error.localizedDescription)
                     """,
                     bundle: .toolkitModule,
                     comment: """
