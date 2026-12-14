@@ -88,19 +88,19 @@ public extension FeatureFormView {
             }
         }
         
-        /// Sets the edit status for the geometry on the provided feature.
+        /// Sets the geometry status for the provided feature.
         ///
         /// When ``FeatureFormView/GeometryStatus/invalid`` or
         /// ``FeatureFormView/GeometryStatus/valid`` are provided, the component
         /// considers the feature edited. If `.none`, the component considers the feature
         /// not-edited.
         /// - Parameters:
-        ///   - feature: The feature to update the geometry edit status for.
         ///   - status: The status of the in-memory feature's geometry.
+        ///   - feature: The feature to update the geometry edit status for.
         /// - Since: 300.3
-        public func setGeometryEditStatus(
-            for feature: ArcGISFeature,
-            status: GeometryStatus?
+        public func setGeometryStatus(
+            _ status: GeometryStatus?,
+            for feature: ArcGISFeature
         ) {
             guard let id = feature.globalID else { return }
             formModel(id: id)?.geometryStatus = status
