@@ -29,7 +29,7 @@ extension FeatureFormView {
         /// - Parameter forms: The initial set of forms to be edited in the view.
         /// - Returns: An initialized model, or `nil` if any of the forms have already been used
         /// to initialize another model.
-        public convenience init?(forms: [FeatureForm] = []) {
+        /*public*/ convenience init?(forms: [FeatureForm] = []) {
             guard let group = FeatureFormGroup(forms: forms) else { return nil }
             self.init(group: group)
         }
@@ -42,7 +42,7 @@ extension FeatureFormView {
         /// - Parameter featureCreationSet: The set to create the underlying
         /// `FeatureFormGroup` with.
         /// - Returns: An initialized model.
-        public convenience init(
+        /*public*/ convenience init(
             featureCreationSet: SharedTemplateFeatureCreationSet
         ) {
             fatalError("Not implemented.")
@@ -61,7 +61,7 @@ extension FeatureFormView {
         /// - Note: This can not be used when the model was created with a
         /// `SharedTemplateFeatureCreationSet`. When it was, the underlying group is
         /// considered final.
-        public func add(_ form: FeatureForm, select: Bool = false) {
+        /*public*/ func add(_ form: FeatureForm, select: Bool = false) {
             guard group.featureCreationSet == nil else { return }
             add(form, select: select, recordAsBrowsed: false)
         }
@@ -71,7 +71,7 @@ extension FeatureFormView {
         /// - Note: This can not be used when the model was created with a
         /// `SharedTemplateFeatureCreationSet`. When it was, the underlying group is
         /// considered final.
-        public func reset() {
+        /*public*/ func reset() {
             guard group.featureCreationSet == nil else { return }
             clearSelection()
             backStack.removeAll()
@@ -98,7 +98,7 @@ extension FeatureFormView {
         ///   - status: The status of the in-memory feature's geometry.
         ///   - id: The global ID of the feature to update the geometry status for.
         /// - Since: 300.3
-        public func setGeometryStatus(
+        /*public*/ func setGeometryStatus(
             _ status: GeometryStatus?,
             for id: UUID
         ) {
@@ -106,12 +106,12 @@ extension FeatureFormView {
         }
         
         /// A stream of ``FeatureFormView/Event``s.
-        public var events: AsyncStream<Event> {
+        /*public*/ var events: AsyncStream<Event> {
             eventStream
         }
         
         /// The forms being edited in the underlying `FeatureFormGroup`.
-        public var forms: [FeatureForm] {
+        /*public*/ var forms: [FeatureForm] {
             formModels
                 .values
                 .filter { model in
@@ -124,12 +124,12 @@ extension FeatureFormView {
         /// The form selected in the component.
         ///
         /// `nil` when no form is selected and the group menu is showing.
-        public var selectedForm: FeatureForm? {
+        /*public*/ var selectedForm: FeatureForm? {
             selectedModel?.featureForm
         }
         
         /// The visibility of validation errors in the form(s).
-        public var validationErrorVisibility = ValidationErrorVisibility.automatic
+        /*public*/ var validationErrorVisibility = ValidationErrorVisibility.automatic
         
         // MARK: Internal members
         
