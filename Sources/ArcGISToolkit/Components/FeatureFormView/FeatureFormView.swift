@@ -146,8 +146,8 @@ public struct FeatureFormView: View {
                     isPresented.wrappedValue = newValue
                 }
             }
-            // Sync `forms` from binding to model
             .onChange(of: forms.compactMap(\.feature.globalID)) { oldIDs, newIDs in
+                // Sync `forms` from binding to model
                 sync(oldIDs, with: newIDs) { addedID in
                     if let addedForm = forms.first(where: { $0.feature.globalID == addedID }) {
                         model.add(addedForm)
@@ -158,8 +158,8 @@ public struct FeatureFormView: View {
                     }
                 }
             }
-            // Sync `forms` from model to binding
             .onChange(of: model.forms.compactMap(\.feature.globalID)) { oldIDs, newIDs in
+                // Sync `forms` from model to binding
                 guard set == nil else {
                     // When the view is initialized with a feature creation set,
                     // `model.forms` will still be populated but there is no
@@ -175,32 +175,30 @@ public struct FeatureFormView: View {
                     forms.removeAll(where: { $0.feature.globalID == deletedID })
                 }
             }
-            // Sync `selection` from binding to model
             .onChange(
                 of: selection?.wrappedValue != nil
                 ? EquatableObject(object: selection!.wrappedValue!)
                 : nil
             ) {
+                // Sync `selection` from binding to model
                 if let form = selection?.wrappedValue,
                    form.feature.globalID != model.selectedForm?.feature.globalID {
                     model.select(form)
                 }
             }
-            // Sync `selection` from model to binding
             .onChange(
                 of: model.selectedForm != nil
                 ? EquatableObject(object: model.selectedForm!)
                 : nil
             ) {
+                // Sync `selection` from model to binding
                 selection?.wrappedValue = model.selectedForm
             }
-            // Sync `geometryStatuses` to model
             .onChange(of: geometryStatuses) {
                 for (globalID, status) in geometryStatuses {
                     model.setGeometryStatus(status, for: globalID)
                 }
             }
-            // Sync `set` to model
             .onChange(of: set != nil ? ObjectIdentifier(set!) : nil) {
                 if let set {
                     model = .init(featureCreationSet: set)
