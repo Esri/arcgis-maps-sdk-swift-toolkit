@@ -96,13 +96,12 @@ extension FeatureFormView {
         /// not-edited.
         /// - Parameters:
         ///   - status: The status of the in-memory feature's geometry.
-        ///   - feature: The feature to update the geometry edit status for.
+        ///   - id: The global ID of the feature to update the geometry status for.
         /// - Since: 300.3
         public func setGeometryStatus(
             _ status: GeometryStatus?,
-            for feature: ArcGISFeature
+            for id: UUID
         ) {
-            guard let id = feature.globalID else { return }
             formModel(id: id)?.geometryStatus = status
         }
         

@@ -75,9 +75,11 @@ import UniformTypeIdentifiers
 /// - Since: 200.4
 public struct FeatureFormView: View {
     /// <#Description#>
-    private let geometryStatuses: [UUID : GeometryStatus]
+    private let geometryStatuses: [UUID : GeometryStatus?]
     /// <#Description#>
     private let isPresented: Binding<Bool>?
+    /// <#Description#>
+    private let set: SharedTemplateFeatureCreationSet?
     
     /// The feature form view customization options to allow clients.
     private var customization: Customization?
@@ -93,17 +95,41 @@ public struct FeatureFormView: View {
     ///   - forms: The forms to be edited.
     ///   - isPresented: A Boolean value indicating if the view is presented.
     ///   - selection: The form selected in the view.
+    ///   - geometryStatuses: The geometry statuses of the underlying features of forms in the
+    ///   view, keyed by feature global IDs.
     /// - Since: 300.3
     public init(
         forms: Binding<[FeatureForm]>,
         isPresented: Binding<Bool>? = nil,
         selection: Binding<FeatureForm?>? = nil,
-        geometryStatuses: [UUID : GeometryStatus] = [:]
+        geometryStatuses: [UUID : GeometryStatus?] = [:]
     ) {
         _forms = forms
         self.geometryStatuses = geometryStatuses
         self.isPresented = isPresented
         self.selection = selection ?? .constant(nil)
+        self.set = nil
+    }
+    
+    /// Initializes a Feature Form View.
+    /// - Parameters:
+    ///   - set: A shared template feature creation set containing features to edit.
+    ///   - isPresented: A Boolean value indicating if the view is presented.
+    ///   - selection: The form selected in the view.
+    ///   - geometryStatuses: The geometry statuses of the underlying features of forms in the
+    ///   view, keyed by feature global IDs.
+    /// - Since: 300.3
+    public init(
+        set: SharedTemplateFeatureCreationSet,
+        isPresented: Binding<Bool>? = nil,
+        selection: Binding<FeatureForm?>? = nil,
+        geometryStatuses: [UUID : GeometryStatus?] = [:]
+    ) {
+        _forms = .constant([])
+        self.geometryStatuses = geometryStatuses
+        self.isPresented = isPresented
+        self.selection = selection ?? .constant(nil)
+        self.set = set
     }
     
     public var body: some View {
@@ -119,16 +145,33 @@ public struct FeatureFormView: View {
                 }
             }
             // Sync `forms` from binding to model
-            .onChange(of: forms.map(EquatableObject.init)) { _, newValue in
-                // Sync changes in bound forms to model
-                forms.forEach { form in
-                    model.add(form)
+            .onChange(of: forms.compactMap(\.feature.globalID)) { oldValue, newValue in
+                syncForms(old: oldValue, new: newValue) { addedID in
+                    if let addition = forms.first(where: { $0.feature.globalID == addedID }) {
+                        model.add(addition)
+                    }
+                } onRemove: { removedID in
+                    if let removal = forms.first(where: { $0.feature.globalID == removedID }) {
+//                        model.remove(removal) TODO: Implement
+                    }
                 }
             }
             // Sync `forms` from model to binding
-            .onChange(of: model.forms.map(EquatableObject.init)) {
-                // Sync changes in model's forms to binding
-                forms = model.forms
+            .onChange(of: model.forms.compactMap(\.feature.globalID)) { oldValue, newValue in
+                guard set == nil else {
+                    // When the view is initialized with a feature creation set,
+                    // `model.forms` will still be populated but there is no
+                    // need to sync changes in this property back to the binding.
+                    return
+                }
+                syncForms(old: oldValue, new: newValue) { addedID in
+                    if let addition = model.forms.first(where: { $0.feature.globalID == addedID }) {
+                        guard !forms.contains(where: { $0.feature.globalID == addedID }) else { return }
+                        forms.append(addition)
+                    }
+                } onRemove: { removedID in
+                    forms.removeAll(where: { $0.feature.globalID == removedID })
+                }
             }
             // Sync `selection` from binding to model
             .onChange(
@@ -136,8 +179,8 @@ public struct FeatureFormView: View {
                 ? EquatableObject(object: selection!.wrappedValue!)
                 : nil
             ) {
-                // Sync changes in bound selection to model
-                if let form = selection?.wrappedValue {
+                if let form = selection?.wrappedValue,
+                   form.feature.globalID != model.selectedForm?.feature.globalID {
                     model.select(form)
                 }
             }
@@ -147,12 +190,21 @@ public struct FeatureFormView: View {
                 ? EquatableObject(object: model.selectedForm!)
                 : nil
             ) {
-                // Sync changes in models selection to binding
                 selection?.wrappedValue = model.selectedForm
             }
             // Sync `geometryStatuses` to model
             .onChange(of: geometryStatuses) {
-                #warning("TODO")
+                for (globalID, status) in geometryStatuses {
+                    model.setGeometryStatus(status, for: globalID)
+                }
+            }
+            // Sync `set` to model
+            .onChange(of: set != nil ? ObjectIdentifier(set!) : nil) {
+                if let set {
+                    model = .init(featureCreationSet: set)
+                } else {
+                    model = .init()!
+                }
             }
     }
     
@@ -185,6 +237,7 @@ public extension FeatureFormView /* Deprecated */ {
         _forms = .constant([root])
         self.geometryStatuses = [:]
         self.isPresented = isPresented
+        self.set = nil
     }
     
     /// Sets the visibility of the save and discard buttons on the form.
@@ -415,5 +468,16 @@ extension FeatureFormView.Customization {
         source: FeatureFormView.AttachmentSource
     ) async throws -> FeatureFormView.AttachmentSource? {
         return source
+    }
+}
+
+private extension FeatureFormView {
+    func syncForms(old: [UUID], new: [UUID], onAdd: (UUID) -> Void, onRemove: (UUID) -> Void) {
+        let oldSet = Set(old)
+        let newSet = Set(new)
+        let additions = newSet.subtracting(oldSet)
+        let removals = oldSet.subtracting(newSet)
+        additions.forEach(onAdd)
+        removals.forEach(onRemove)
     }
 }
