@@ -149,12 +149,12 @@ public struct FeatureFormView: View {
             // Sync `forms` from binding to model
             .onChange(of: forms.compactMap(\.feature.globalID)) { oldIDs, newIDs in
                 sync(oldIDs, with: newIDs) { addedID in
-                    if let addition = forms.first(where: { $0.feature.globalID == addedID }) {
-                        model.add(addition)
+                    if let addedForm = forms.first(where: { $0.feature.globalID == addedID }) {
+                        model.add(addedForm)
                     }
                 } deletion: { deletedID in
-                    if let removal = forms.first(where: { $0.feature.globalID == deletedID }) {
-//                        model.remove(removal) TODO: Implement
+                    if let removedForm = forms.first(where: { $0.feature.globalID == deletedID }) {
+                        model.remove(removedForm)
                     }
                 }
             }
@@ -167,9 +167,9 @@ public struct FeatureFormView: View {
                     return
                 }
                 sync(oldIDs, with: newIDs) { addedID in
-                    if let addition = model.forms.first(where: { $0.feature.globalID == addedID }) {
+                    if let addedForm = model.forms.first(where: { $0.feature.globalID == addedID }) {
                         guard !forms.contains(where: { $0.feature.globalID == addedID }) else { return }
-                        forms.append(addition)
+                        forms.append(addedForm)
                     }
                 } deletion: { deletedID in
                     forms.removeAll(where: { $0.feature.globalID == deletedID })

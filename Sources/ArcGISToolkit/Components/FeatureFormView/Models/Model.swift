@@ -239,6 +239,29 @@ extension FeatureFormView {
             }
         }
         
+        /// Removes the provided form from the group.
+        /// - Parameter form: The form to be removed.
+        func remove(_ form: FeatureForm) {
+            guard let id = form.feature.globalID else {
+                Logger.featureFormView.warning(
+                    "The feature cannot be added because the its global ID is not available."
+                )
+                return
+            }
+            
+            if selectedForm?.feature.globalID == id {
+                clearSelection()
+            }
+            
+            do {
+                try group.removeForm(form)
+            } catch {
+                Logger.featureFormView.error(
+                    "Failed to remove form from group. \(error.localizedDescription)"
+                )
+            }
+        }
+        
         /// Multiplexes ``FeatureFormView/Event``s to
         /// ``events`` and
         /// ``FeatureFormView/onFormEditingEvent(perform:)``.
