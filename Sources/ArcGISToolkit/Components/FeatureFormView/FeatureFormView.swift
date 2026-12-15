@@ -86,7 +86,7 @@ public struct FeatureFormView: View {
     /// <#Description#>
     @Binding private var forms: [FeatureForm]
     /// The component's main model.
-    @State private var model = Model()!
+    @State private var model: Model
     /// <#Description#>
     private var selection: Binding<FeatureForm?>?
     
@@ -105,6 +105,7 @@ public struct FeatureFormView: View {
         geometryStatuses: [UUID : GeometryStatus?] = [:]
     ) {
         _forms = forms
+        _model = .init(initialValue: .init(forms: forms.wrappedValue)!)
         self.geometryStatuses = geometryStatuses
         self.isPresented = isPresented
         self.selection = selection ?? .constant(nil)
@@ -126,6 +127,7 @@ public struct FeatureFormView: View {
         geometryStatuses: [UUID : GeometryStatus?] = [:]
     ) {
         _forms = .constant([])
+        _model = .init(initialValue: .init(featureCreationSet: set))
         self.geometryStatuses = geometryStatuses
         self.isPresented = isPresented
         self.selection = selection ?? .constant(nil)
@@ -145,32 +147,32 @@ public struct FeatureFormView: View {
                 }
             }
             // Sync `forms` from binding to model
-            .onChange(of: forms.compactMap(\.feature.globalID)) { oldValue, newValue in
-                syncForms(old: oldValue, new: newValue) { addedID in
+            .onChange(of: forms.compactMap(\.feature.globalID)) { oldIDs, newIDs in
+                sync(oldIDs, with: newIDs) { addedID in
                     if let addition = forms.first(where: { $0.feature.globalID == addedID }) {
                         model.add(addition)
                     }
-                } onRemove: { removedID in
-                    if let removal = forms.first(where: { $0.feature.globalID == removedID }) {
+                } deletion: { deletedID in
+                    if let removal = forms.first(where: { $0.feature.globalID == deletedID }) {
 //                        model.remove(removal) TODO: Implement
                     }
                 }
             }
             // Sync `forms` from model to binding
-            .onChange(of: model.forms.compactMap(\.feature.globalID)) { oldValue, newValue in
+            .onChange(of: model.forms.compactMap(\.feature.globalID)) { oldIDs, newIDs in
                 guard set == nil else {
                     // When the view is initialized with a feature creation set,
                     // `model.forms` will still be populated but there is no
                     // need to sync changes in this property back to the binding.
                     return
                 }
-                syncForms(old: oldValue, new: newValue) { addedID in
+                sync(oldIDs, with: newIDs) { addedID in
                     if let addition = model.forms.first(where: { $0.feature.globalID == addedID }) {
                         guard !forms.contains(where: { $0.feature.globalID == addedID }) else { return }
                         forms.append(addition)
                     }
-                } onRemove: { removedID in
-                    forms.removeAll(where: { $0.feature.globalID == removedID })
+                } deletion: { deletedID in
+                    forms.removeAll(where: { $0.feature.globalID == deletedID })
                 }
             }
             // Sync `selection` from binding to model
@@ -235,6 +237,7 @@ public extension FeatureFormView /* Deprecated */ {
     @available(*, deprecated, renamed: "FeatureFormView.init(model:isPresented:)")
     init(root: FeatureForm, isPresented: Binding<Bool>? = nil) {
         _forms = .constant([root])
+        _model = .init(initialValue: .init(forms: [root])!)
         self.geometryStatuses = [:]
         self.isPresented = isPresented
         self.set = nil
@@ -472,12 +475,19 @@ extension FeatureFormView.Customization {
 }
 
 private extension FeatureFormView {
-    func syncForms(old: [UUID], new: [UUID], onAdd: (UUID) -> Void, onRemove: (UUID) -> Void) {
-        let oldSet = Set(old)
-        let newSet = Set(new)
-        let additions = newSet.subtracting(oldSet)
-        let removals = oldSet.subtracting(newSet)
-        additions.forEach(onAdd)
-        removals.forEach(onRemove)
+    /// Computes the difference between two sets of UUIDs and calls a closure for each addition and
+    /// deletion.
+    /// - Parameters:
+    ///   - a: The first collection.
+    ///   - b: The second collection.
+    ///   - addition: The closure to run for every addition.
+    ///   - deletion: The closure to run for every deletion.
+    func sync(_ a: [UUID], with b: [UUID], addition: (UUID) -> Void, deletion: (UUID) -> Void) {
+        let setA = Set(a)
+        let setB = Set(b)
+        let additions = setB.subtracting(setA)
+        let deletions = setA.subtracting(setB)
+        additions.forEach(addition)
+        deletions.forEach(deletion)
     }
 }
