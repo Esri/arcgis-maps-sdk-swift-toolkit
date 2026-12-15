@@ -86,6 +86,6 @@ vertically by default, but adapts its orientation based on available space. The
 feature editor automatically adjusts the `MapView`'s content insets to account
 for the add button, toolbar, and inspector when they overlay the map.
 
-**Note**: ``ArcGIS/MapView/featureEditor(_:)`` will override other uses
-of `onAttributionBarHeightChanged(perform:)`, `contentInsets(_:)`, and
-`geometryEditor(_:)`.
+**Note**: ``ArcGIS/MapView/featureEditor(_:)`` will override other uses of
+`contentInsets(_:)`, `geometryEditor(_:)`,
+`onAttributionBarHeightChanged(perform:)`, and `onSingleTapGesture(perform:)`.
