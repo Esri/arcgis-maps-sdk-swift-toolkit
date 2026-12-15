@@ -74,25 +74,36 @@ import UniformTypeIdentifiers
 ///
 /// - Since: 200.4
 public struct FeatureFormView: View {
+    /// <#Description#>
+    private let geometryStatuses: [UUID : GeometryStatus]
+    /// <#Description#>
     private let isPresented: Binding<Bool>?
-    private let providedModel: Model?
-    
-    /// A model created for the user when ``FeatureFormView.init(root:isPresented:)``
-    /// is used.
-    @State private var legacyModel: Model?
     
     /// The feature form view customization options to allow clients.
-    var customization: Customization?
+    private var customization: Customization?
+    /// <#Description#>
+    @Binding private var forms: [FeatureForm]
+    /// The component's main model.
+    @State private var model = Model()!
+    /// <#Description#>
+    private var selection: Binding<FeatureForm?>?
     
     /// Initializes a Feature Form View.
     /// - Parameters:
-    ///   - model: A model for the view.
+    ///   - forms: The forms to be edited.
     ///   - isPresented: A Boolean value indicating if the view is presented.
+    ///   - selection: The form selected in the view.
     /// - Since: 300.3
-    public init(model: Model, isPresented: Binding<Bool>? = nil) {
+    public init(
+        forms: Binding<[FeatureForm]>,
+        isPresented: Binding<Bool>? = nil,
+        selection: Binding<FeatureForm?>? = nil,
+        geometryStatuses: [UUID : GeometryStatus] = [:]
+    ) {
+        _forms = forms
+        self.geometryStatuses = geometryStatuses
         self.isPresented = isPresented
-        self.providedModel = model
-        _legacyModel = nil
+        self.selection = selection ?? .constant(nil)
     }
     
     public var body: some View {
@@ -106,6 +117,42 @@ public struct FeatureFormView: View {
                 if let newValue, let isPresented, newValue != isPresented.wrappedValue {
                     isPresented.wrappedValue = newValue
                 }
+            }
+            // Sync `forms` from binding to model
+            .onChange(of: forms.map(EquatableObject.init)) { _, newValue in
+                // Sync changes in bound forms to model
+                forms.forEach { form in
+                    model.add(form)
+                }
+            }
+            // Sync `forms` from model to binding
+            .onChange(of: model.forms.map(EquatableObject.init)) {
+                // Sync changes in model's forms to binding
+                forms = model.forms
+            }
+            // Sync `selection` from binding to model
+            .onChange(
+                of: selection?.wrappedValue != nil
+                ? EquatableObject(object: selection!.wrappedValue!)
+                : nil
+            ) {
+                // Sync changes in bound selection to model
+                if let form = selection?.wrappedValue {
+                    model.select(form)
+                }
+            }
+            // Sync `selection` from model to binding
+            .onChange(
+                of: model.selectedForm != nil
+                ? EquatableObject(object: model.selectedForm!)
+                : nil
+            ) {
+                // Sync changes in models selection to binding
+                selection?.wrappedValue = model.selectedForm
+            }
+            // Sync `geometryStatuses` to model
+            .onChange(of: geometryStatuses) {
+                #warning("TODO")
             }
     }
     
@@ -124,11 +171,6 @@ public struct FeatureFormView: View {
         .unsavedEditsAlert(model)
         .validationErrorsAlert(model)
     }
-    
-    /// Coalesces the provided or legacy model into one property.
-    var model: Model! {
-        providedModel ?? legacyModel
-    }
 }
 
 public extension FeatureFormView /* Deprecated */ {
@@ -140,9 +182,9 @@ public extension FeatureFormView /* Deprecated */ {
     /// - Note: Deprecated at 300.3. Use ``FeatureFormView/init(model:isPresented:)`` instead.
     @available(*, deprecated, renamed: "FeatureFormView.init(model:isPresented:)")
     init(root: FeatureForm, isPresented: Binding<Bool>? = nil) {
+        _forms = .constant([root])
+        self.geometryStatuses = [:]
         self.isPresented = isPresented
-        self.providedModel = nil
-        _legacyModel = .init(wrappedValue: .init(forms: [root]))
     }
     
     /// Sets the visibility of the save and discard buttons on the form.
