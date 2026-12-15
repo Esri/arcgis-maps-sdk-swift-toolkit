@@ -17,7 +17,7 @@ import SwiftUI
 
 internal import os
 
-public extension FeatureFormView {
+extension FeatureFormView {
     /// A model for the ``FeatureFormView`` component.
     /// - Since: 300.3
     @MainActor @Observable
