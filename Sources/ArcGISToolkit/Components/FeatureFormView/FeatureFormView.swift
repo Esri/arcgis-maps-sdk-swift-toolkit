@@ -187,8 +187,9 @@ public extension FeatureFormView /* Deprecated */ {
     /// monitor editing events.
     @available(*, deprecated, message: "Use 'FeatureFormView.Model.editingEvents' instead.")
     func onFormEditingEvent(perform action: @escaping (EditingEvent) -> Void) -> Self {
-        model.onFormEditingEventAction = action
-        return self
+        var copy = self
+        copy.onFormEditingEventAction = .init(action: action)
+        return copy
     }
     
     /// Sets the visibility of validation errors on the form.
