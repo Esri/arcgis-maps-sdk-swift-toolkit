@@ -86,6 +86,8 @@ public struct FeatureFormView: View {
     /// The user-provided closure to perform when a ``EditingEvent`` occurs.
     @diagnose(DeprecatedDeclaration, as: ignored)
     var onFormEditingEventAction: EquatableAction<FeatureFormView.EditingEvent>?
+    /// The developer configurable validation error visibility.
+    var validationErrorVisibilityExternal = ValidationErrorVisibility.automatic
     
     /// Initializes a Feature Form View.
     /// - Parameters:
@@ -112,6 +114,9 @@ public struct FeatureFormView: View {
             }
             .onChange(of: onFormEditingEventAction) {
                 model.onFormEditingEventAction = onFormEditingEventAction?.action
+            }
+            .onChange(of: validationErrorVisibilityExternal) {
+                model.validationErrorVisibility = validationErrorVisibilityExternal
             }
     }
     
@@ -214,8 +219,9 @@ public extension FeatureFormView /* Deprecated */ {
     /// override validation error visibility.
     @available(*, deprecated, message: "Use 'FeatureFormView.Model.validationErrorVisibility' instead.")
     func validationErrors(_ visibility: ValidationErrorVisibility) -> Self {
-        model.validationErrorVisibility = visibility
-        return self
+        var copy = self
+        copy.validationErrorVisibilityExternal = visibility
+        return copy
     }
 }
 
