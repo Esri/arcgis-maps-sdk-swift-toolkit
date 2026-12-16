@@ -105,11 +105,6 @@ extension FeatureFormView {
             formModel(id: id)?.geometryStatus = status
         }
         
-        /// A stream of ``FeatureFormView/Event``s.
-        /*public*/ var events: AsyncStream<Event> {
-            eventStream
-        }
-        
         /// The forms being edited in the underlying `FeatureFormGroup`.
         /*public*/ var forms: [FeatureForm] {
             formModels
@@ -128,13 +123,9 @@ extension FeatureFormView {
             selectedModel?.featureForm
         }
         
-        /// The visibility of validation errors in the form(s).
-        /*public*/ var validationErrorVisibility = ValidationErrorVisibility.automatic
-        
         // MARK: Internal members
         
         isolated deinit {
-            eventStreamContinuation.finish()
             taskForDiscarding?.cancel()
             taskForInitialEvaluation?.cancel()
             taskForSaving?.cancel()
@@ -424,6 +415,10 @@ extension FeatureFormView {
             formModels.values.map(\.errorCount).reduce(0, +)
         }
         
+        /// The visibility of validation errors in the component as configured by its view modifier.
+        /// - SeeAlso: `validationErrorVisibilityInternal`
+        var validationErrorVisibility = ValidationErrorVisibility.automatic
+        
         // MARK: Private members
         
         /// Creates a new instance of this model and performs initial expression evaluation.
@@ -516,9 +511,6 @@ extension FeatureFormView {
         /// desired.
         private var backStack = [FormModel]()
         
-        /// The async stream of events.
-        private let (eventStream, eventStreamContinuation) = AsyncStream.makeStream(of: Event.self)
-        
         /// Form view models, keyed by feature global IDs.
         private var formModels: [UUID: FormModel] = [:]
         
@@ -538,6 +530,7 @@ extension FeatureFormView {
         private var taskForSaving: Task<Void, Never>?
         
         /// The internally managed validation error visibility.
+        /// - SeeAlso: `validationErrorVisibility`
         private var validationErrorVisibilityInternal = ValidationErrorVisibility.automatic
     }
 }
