@@ -201,7 +201,7 @@ extension FeatureFormView {
             /// Delivers editing events to the deprecated
             /// ``FeatureFormView/onFormEditingEvent(perform:)`` modifier.
             @diagnose(DeprecatedDeclaration, as: ignored)
-            func deliverToCallback() {
+            func deprecatedEditingEventAction() {
                 guard let callBack = onFormEditingEventAction else { return }
                 let editingEventEquivalent: EditingEvent
                 switch event {
@@ -220,7 +220,7 @@ extension FeatureFormView {
                 }
                 callBack(editingEventEquivalent)
             }
-            deliverToCallback()
+            deprecatedEditingEventAction()
             onEventAction?(event)
         }
         
