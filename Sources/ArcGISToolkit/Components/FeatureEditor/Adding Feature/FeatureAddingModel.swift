@@ -316,10 +316,18 @@ private extension Map {
                 let sharedTemplateSource = key.base
                 try await sharedTemplateSource.load()
                 let parameters = SharedTemplateQueryParameters()
-                parameters.sourceType = .layer
                 parameters.addLayerIDs(featureTablesByLayerID.keys)
-                let sharedTemplates = try await sharedTemplateSource
-                    .querySharedTemplates(using: parameters)
+                let sharedTemplates: [Int : [SharedTemplate]]
+                do {
+                    sharedTemplates = try await sharedTemplateSource
+                        .querySharedTemplates(using: parameters)
+                } catch is InvalidArgumentError {
+                    // Queries only feature templates if the source doesn't
+                    // support shared templates.
+                    parameters.sourceType = .layer
+                    sharedTemplates = try await sharedTemplateSource
+                        .querySharedTemplates(using: parameters)
+                }
                 for (layerID, sharedTemplates) in sharedTemplates {
                     guard let featureTable = featureTablesByLayerID[layerID] else { continue }
                     let group = LayerTemplateGroup(
