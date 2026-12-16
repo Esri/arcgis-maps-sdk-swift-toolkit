@@ -17,19 +17,19 @@ import SwiftUI
 
 internal import os
 
-public extension FeatureFormView {
+extension FeatureFormView {
     /// A model for the ``FeatureFormView`` component.
     /// - Since: 300.3
     @MainActor @Observable
     final class Model {
-        // MARK: Public members
+        // MARK: Internal members
         
         /// Initializes a model for the view, creating a `FeatureFormGroup` with the provided
         /// forms.
         /// - Parameter forms: The initial set of forms to be edited in the view.
         /// - Returns: An initialized model, or `nil` if any of the forms have already been used
         /// to initialize another model.
-        public convenience init?(forms: [FeatureForm] = []) {
+        convenience init?(forms: [FeatureForm] = []) {
             guard let group = FeatureFormGroup(forms: forms) else { return nil }
             self.init(group: group)
         }
@@ -42,7 +42,7 @@ public extension FeatureFormView {
         /// - Parameter featureCreationSet: The set to create the underlying
         /// `FeatureFormGroup` with.
         /// - Returns: An initialized model.
-        public convenience init(
+        convenience init(
             featureCreationSet: SharedTemplateFeatureCreationSet
         ) {
             fatalError("Not implemented.")
@@ -50,6 +50,12 @@ public extension FeatureFormView {
 //                featureCreationSet: featureCreationSet
 //            ) else { return nil }
 //            self.init(group: group)
+        }
+        
+        isolated deinit {
+            taskForDiscarding?.cancel()
+            taskForInitialEvaluation?.cancel()
+            taskForSaving?.cancel()
         }
         
         /// Adds a `FeatureForm` to the underlying `FeatureFormGroup`.
@@ -61,84 +67,9 @@ public extension FeatureFormView {
         /// - Note: This can not be used when the model was created with a
         /// `SharedTemplateFeatureCreationSet`. When it was, the underlying group is
         /// considered final.
-        public func add(_ form: FeatureForm, select: Bool = false) {
+        func add(_ form: FeatureForm, select: Bool = false) {
             guard group.featureCreationSet == nil else { return }
             add(form, select: select, recordAsBrowsed: false)
-        }
-        
-        /// Resets the model, clearing all added forms.
-        ///
-        /// - Note: This can not be used when the model was created with a
-        /// `SharedTemplateFeatureCreationSet`. When it was, the underlying group is
-        /// considered final.
-        public func reset() {
-            guard group.featureCreationSet == nil else { return }
-            clearSelection()
-            backStack.removeAll()
-            formModels.removeAll()
-            validationErrorVisibilityInternal = .automatic
-            for form in group.forms {
-                do {
-                    try group.removeForm(form)
-                } catch {
-                    Logger.featureFormView.error(
-                        "Failed to remove form from group. \(error.localizedDescription)"
-                    )
-                }
-            }
-        }
-        
-        /// Sets the geometry status for the provided feature.
-        ///
-        /// When ``FeatureFormView/GeometryStatus/invalid`` or
-        /// ``FeatureFormView/GeometryStatus/valid`` are provided, the component
-        /// considers the feature edited. If `.none`, the component considers the feature
-        /// not-edited.
-        /// - Parameters:
-        ///   - status: The status of the in-memory feature's geometry.
-        ///   - feature: The feature to update the geometry edit status for.
-        /// - Since: 300.3
-        public func setGeometryStatus(
-            _ status: GeometryStatus?,
-            for feature: ArcGISFeature
-        ) {
-            guard let id = feature.globalID else { return }
-            formModel(id: id)?.geometryStatus = status
-        }
-        
-        /// A stream of ``FeatureFormView/Event``s.
-        public var events: AsyncStream<Event> {
-            eventStream
-        }
-        
-        /// The forms being edited in the underlying `FeatureFormGroup`.
-        public var forms: [FeatureForm] {
-            formModels
-                .values
-                .filter { model in
-                    !model.createdViaUtilityAssociation
-                    || model.hasAttributeOrGeometryEdits
-                }
-                .map(\.featureForm)
-        }
-        
-        /// The form selected in the component.
-        ///
-        /// `nil` when no form is selected and the group menu is showing.
-        public var selectedForm: FeatureForm? {
-            selectedModel?.featureForm
-        }
-        
-        /// The visibility of validation errors in the form(s).
-        public var validationErrorVisibility = ValidationErrorVisibility.automatic
-        
-        // MARK: Internal members
-        
-        isolated deinit {
-            eventStreamContinuation.finish()
-            taskForDiscarding?.cancel()
-            taskForInitialEvaluation?.cancel()
-            taskForSaving?.cancel()
         }
         
         /// Adds a `FeatureForm` to the group.
@@ -240,6 +171,29 @@ public extension FeatureFormView {
             }
         }
         
+        /// Removes the provided form from the group.
+        /// - Parameter form: The form to be removed.
+        func remove(_ form: FeatureForm) {
+            guard let id = form.feature.globalID else {
+                Logger.featureFormView.warning(
+                    "The feature cannot be added because the its global ID is not available."
+                )
+                return
+            }
+            
+            if selectedForm?.feature.globalID == id {
+                clearSelection()
+            }
+            
+            do {
+                try group.removeForm(form)
+            } catch {
+                Logger.featureFormView.error(
+                    "Failed to remove form from group. \(error.localizedDescription)"
+                )
+            }
+        }
+        
         /// Multiplexes ``FeatureFormView/Event``s to
         /// ``events`` and
         /// ``FeatureFormView/onFormEditingEvent(perform:)``.
@@ -247,7 +201,7 @@ public extension FeatureFormView {
             /// Delivers editing events to the deprecated
             /// ``FeatureFormView/onFormEditingEvent(perform:)`` modifier.
             @diagnose(DeprecatedDeclaration, as: ignored)
-            func deliverToCallback() {
+            func deprecatedEditingEventAction() {
                 guard let callBack = onFormEditingEventAction else { return }
                 let editingEventEquivalent: EditingEvent
                 switch event {
@@ -266,8 +220,8 @@ public extension FeatureFormView {
                 }
                 callBack(editingEventEquivalent)
             }
-            deliverToCallback()
-            eventStreamContinuation.yield(event)
+            deprecatedEditingEventAction()
+            onEventAction?(event)
         }
         
         /// Finishes editing the underlying group of feature forms after first evaluating
@@ -312,6 +266,23 @@ public extension FeatureFormView {
             }
         }
         
+        /// Sets the geometry status for the provided feature.
+        ///
+        /// When ``FeatureFormView/GeometryStatus/invalid`` or
+        /// ``FeatureFormView/GeometryStatus/valid`` are provided, the component
+        /// considers the feature edited. If `.none`, the component considers the feature
+        /// not-edited.
+        /// - Parameters:
+        ///   - status: The status of the in-memory feature's geometry.
+        ///   - id: The global ID of the feature to update the geometry status for.
+        /// - Since: 300.3
+        func setGeometryStatus(
+            _ status: GeometryStatus?,
+            for id: UUID
+        ) {
+            formModel(id: id)?.geometryStatus = status
+        }
+        
         /// Reports the total error count for a feature form with a underlying feature with a
         /// matching global ID.
         ///
@@ -348,6 +319,17 @@ public extension FeatureFormView {
         /// An error thrown when finishing edits.
         var finishEditsError: (any Error)?
         
+        /// The forms being edited in the underlying `FeatureFormGroup`.
+        var forms: [FeatureForm] {
+            formModels
+                .values
+                .filter { model in
+                    !model.createdViaUtilityAssociation
+                    || model.hasAttributeOrGeometryEdits
+                }
+                .map(\.featureForm)
+        }
+        
         /// A Boolean value indicating if the group has any forms with edits.
         var groupHasEdits: Bool {
             formModels.contains { $0.value.hasAttributeOrGeometryEdits }
@@ -370,6 +352,9 @@ public extension FeatureFormView {
             forms.count > 1
         }
         
+        /// The user-provided closure to perform when an ``Event`` occurs.
+        var onEventAction: ((Event) -> Void)?
+        
         /// The user-provided closure to perform when a new feature form is shown in the
         /// navigation stack.
         ///
@@ -383,6 +368,13 @@ public extension FeatureFormView {
         /// ``FeatureFormView/onFormEditingEvent(perform:)``.
         @diagnose(DeprecatedDeclaration, as: ignored)
         var onFormEditingEventAction: ((EditingEvent) -> Void)?
+        
+        /// The form selected in the component.
+        ///
+        /// `nil` when no form is selected and the group menu is showing.
+        var selectedForm: FeatureForm? {
+            selectedModel?.featureForm
+        }
         
         /// The model for the selected form.
         var selectedModel: FormModel? {
@@ -398,6 +390,10 @@ public extension FeatureFormView {
         var totalErrorCount: Int {
             formModels.values.map(\.errorCount).reduce(0, +)
         }
+        
+        /// The visibility of validation errors in the component as configured by its view modifier.
+        /// - SeeAlso: `validationErrorVisibilityInternal`
+        var validationErrorVisibility = ValidationErrorVisibility.automatic
         
         // MARK: Private members
         
@@ -491,9 +487,6 @@ public extension FeatureFormView {
         /// desired.
         private var backStack = [FormModel]()
         
-        /// The async stream of events.
-        private let (eventStream, eventStreamContinuation) = AsyncStream.makeStream(of: Event.self)
-        
         /// Form view models, keyed by feature global IDs.
         private var formModels: [UUID: FormModel] = [:]
         
@@ -513,6 +506,7 @@ public extension FeatureFormView {
         private var taskForSaving: Task<Void, Never>?
         
         /// The internally managed validation error visibility.
+        /// - SeeAlso: `validationErrorVisibility`
         private var validationErrorVisibilityInternal = ValidationErrorVisibility.automatic
     }
 }

@@ -74,32 +74,84 @@ import UniformTypeIdentifiers
 ///
 /// - Since: 200.4
 public struct FeatureFormView: View {
+    /// <#Description#>
+    private let geometryStatuses: [UUID: GeometryStatus]
+    /// <#Description#>
     private let isPresented: Binding<Bool>?
-    private let providedModel: Model?
-    
-    /// A model created for the user when ``FeatureFormView.init(root:isPresented:)``
-    /// is used.
-    @State private var legacyModel: Model?
+    /// <#Description#>
+    private let set: SharedTemplateFeatureCreationSet?
     
     /// The feature form view customization options to allow clients.
-    var customization: Customization?
+    private var customization: Customization?
+    /// <#Description#>
+    @Binding private var forms: [FeatureForm]
+    /// The component's main model.
+    @State private var model: Model
+    /// The user-provided closure to perform when an ``Event`` occurs.
+    private var onEventAction: EquatableAction<Event>?
     /// The user-provided closure to perform when a new feature form is shown in the navigation stack.
-    var onFeatureFormChangedAction: EquatableAction<FeatureForm>?
+    private var onFeatureFormChangedAction: EquatableAction<FeatureForm>?
     /// The user-provided closure to perform when a ``EditingEvent`` occurs.
     @diagnose(DeprecatedDeclaration, as: ignored)
     var onFormEditingEventAction: EquatableAction<FeatureFormView.EditingEvent>?
-    /// The developer configurable validation error visibility.
-    var validationErrorVisibilityExternal = ValidationErrorVisibility.automatic
+    /// <#Description#>
+    private var selection: Binding<FeatureForm?>?
+    /// The visibility of validation errors in the form(s).
+    private var validationErrorVisibility = ValidationErrorVisibility.automatic
     
     /// Initializes a Feature Form View.
     /// - Parameters:
-    ///   - model: A model for the view.
+    ///   - forms: The forms to be edited.
     ///   - isPresented: A Boolean value indicating if the view is presented.
+    ///   - selection: The form selected in the view.
+    ///   - geometryStatuses: The geometry statuses of the underlying features of forms in the
+    ///   view, keyed by feature global IDs.
+    /// - Precondition: `FeatureForm` instances are not duplicated.
+    /// - Precondition: There is no more than one `FeatureForm` instance per unique
+    /// `ArcGISFeature`.
     /// - Since: 300.3
-    public init(model: Model, isPresented: Binding<Bool>? = nil) {
+    public init(
+        forms: Binding<[FeatureForm]>,
+        isPresented: Binding<Bool>? = nil,
+        selection: Binding<FeatureForm?>? = nil,
+        geometryStatuses: [UUID: GeometryStatus] = [:]
+    ) {
+        precondition(
+            forms.wrappedValue.count == Set(forms.wrappedValue.map(ObjectIdentifier.init)).count,
+            "'FeatureForm' instances must not be duplicated."
+        )
+        precondition(
+            forms.wrappedValue.count == Set(forms.wrappedValue.map(\.feature.globalID)).count,
+            "There should be no more than one 'FeatureForm' instance per unique 'ArcGISFeature'."
+        )
+        _forms = forms
+        _model = .init(initialValue: .init(forms: forms.wrappedValue)!)
+        self.geometryStatuses = geometryStatuses
         self.isPresented = isPresented
-        self.providedModel = model
-        _legacyModel = nil
+        self.selection = selection ?? .constant(nil)
+        self.set = nil
+    }
+    
+    /// Initializes a Feature Form View.
+    /// - Parameters:
+    ///   - set: A shared template feature creation set containing features to edit.
+    ///   - isPresented: A Boolean value indicating if the view is presented.
+    ///   - selection: The form selected in the view.
+    ///   - geometryStatuses: The geometry statuses of the underlying features of forms in the
+    ///   view, keyed by feature global IDs.
+    /// - Since: 300.3
+    public init(
+        set: SharedTemplateFeatureCreationSet,
+        isPresented: Binding<Bool>? = nil,
+        selection: Binding<FeatureForm?>? = nil,
+        geometryStatuses: [UUID: GeometryStatus] = [:]
+    ) {
+        _forms = .constant([])
+        _model = .init(initialValue: .init(featureCreationSet: set))
+        self.geometryStatuses = geometryStatuses
+        self.isPresented = isPresented
+        self.selection = selection ?? .constant(nil)
+        self.set = set
     }
     
     public var body: some View {
@@ -109,10 +161,52 @@ public struct FeatureFormView: View {
             .onAppear {
                 model.isPresented = isPresented?.wrappedValue
             }
+            .onChange(of: forms.compactMap(\.feature.globalID)) { oldIDs, newIDs in
+                sync(oldIDs, with: newIDs) { addedID in
+                    if let addedForm = forms.first(where: { $0.feature.globalID == addedID }) {
+                        model.add(addedForm)
+                    }
+                } deletion: { deletedID in
+                    if let removedForm = forms.first(where: { $0.feature.globalID == deletedID }) {
+                        model.remove(removedForm)
+                    }
+                }
+            }
+            .onChange(of: geometryStatuses) {
+                let allIDs = Set(model.forms.compactMap(\.feature.globalID))
+                let reportedIDs = Set(geometryStatuses.keys)
+                let removals = allIDs.subtracting(reportedIDs)
+                removals.forEach { model.setGeometryStatus(nil, for: $0) }
+                for (globalID, status) in geometryStatuses {
+                    model.setGeometryStatus(status, for: globalID)
+                }
+            }
+            .onChange(of: model.forms.compactMap(\.feature.globalID)) { oldIDs, newIDs in
+                guard set == nil else {
+                    // When the view is initialized with a feature creation set,
+                    // `model.forms` will still be populated but there is no
+                    // need to sync changes in this property back to the binding.
+                    return
+                }
+                sync(oldIDs, with: newIDs) { addedID in
+                    if let addedForm = model.forms.first(where: { $0.feature.globalID == addedID }) {
+                        guard !forms.contains(where: { $0.feature.globalID == addedID }) else { return }
+                        forms.append(addedForm)
+                    }
+                } deletion: { deletedID in
+                    forms.removeAll(where: { $0.feature.globalID == deletedID })
+                }
+            }
             .onChange(of: model.isPresented) { _, newValue in
                 if let newValue, let isPresented, newValue != isPresented.wrappedValue {
                     isPresented.wrappedValue = newValue
                 }
+            }
+            .onChange(of: model.selectedForm?.feature.globalID, initial: true) {
+                selection?.wrappedValue = model.selectedForm
+            }
+            .onChange(of: onEventAction) {
+                model.onEventAction = onEventAction?.action
             }
             .onChange(of: onFeatureFormChangedAction) {
                 model.onFeatureFormChangedAction = onFeatureFormChangedAction?.action
@@ -120,8 +214,21 @@ public struct FeatureFormView: View {
             .onChange(of: onFormEditingEventAction) {
                 model.onFormEditingEventAction = onFormEditingEventAction?.action
             }
-            .onChange(of: validationErrorVisibilityExternal) {
-                model.validationErrorVisibility = validationErrorVisibilityExternal
+            .onChange(of: (selection?.wrappedValue as? FeatureForm)?.feature.globalID) {
+                if let form = selection?.wrappedValue,
+                   form.feature.globalID != model.selectedForm?.feature.globalID {
+                    model.select(form)
+                }
+            }
+            .onChange(of: set != nil ? ObjectIdentifier(set!) : nil) {
+                if let set {
+                    model = .init(featureCreationSet: set)
+                } else {
+                    model = .init()!
+                }
+            }
+            .onChange(of: validationErrorVisibility) {
+                model.validationErrorVisibility = validationErrorVisibility
             }
     }
     
@@ -140,10 +247,30 @@ public struct FeatureFormView: View {
         .unsavedEditsAlert(model)
         .validationErrorsAlert(model)
     }
+}
+
+public extension FeatureFormView {
+    /// Sets a closure to perform when an event occurs.
+    /// - Parameter action: The closure to perform when the event occurs.
+    /// - Since: 300.3
+    func onEvent(perform action: @escaping (Event) -> Void) -> Self {
+        var copy = self
+        copy.onEventAction = .init(action)
+        return copy
+    }
     
-    /// Coalesces the provided or legacy model into one property.
-    var model: Model! {
-        providedModel ?? legacyModel
+    /// Sets the visibility of validation errors on the form.
+    /// - Parameter visibility: The preferred visibility of validation errors in the form.
+    ///
+    /// `FeatureFormView` will automatically show validation errors on fields once they've received
+    /// user interaction or the user has attempted to save the form with the built-in "Save" buttons.
+    ///
+    /// If it's preferred that validation errors are always shown, override the default behavior with this
+    /// modifier, passing `.visible`.
+    func validationErrors(_ visibility: ValidationErrorVisibility) -> Self {
+        var copy = self
+        copy.validationErrorVisibility = visibility
+        return copy
     }
 }
 
@@ -153,12 +280,14 @@ public extension FeatureFormView /* Deprecated */ {
     ///   - root: The feature form defining the editing experience.
     ///   - isPresented: A Boolean value indicating if the view is presented.
     /// - Since: 200.8
-    /// - Note: Deprecated at 300.3. Use ``FeatureFormView/init(model:isPresented:)`` instead.
-    @available(*, deprecated, renamed: "FeatureFormView.init(model:isPresented:)")
+    /// - Note: Deprecated at 300.3. Use ``FeatureFormView/init(forms:isPresented:selection:geometryStatuses:)`` instead.
+    @available(*, deprecated, renamed: "FeatureFormView.init(forms:isPresented:selection:geometryStatuses:)")
     init(root: FeatureForm, isPresented: Binding<Bool>? = nil) {
+        _forms = .constant([root])
+        _model = .init(initialValue: .init(forms: [root])!)
+        self.geometryStatuses = [:]
         self.isPresented = isPresented
-        self.providedModel = nil
-        _legacyModel = .init(wrappedValue: .init(forms: [root]))
+        self.set = nil
     }
     
     /// Sets the visibility of the save and discard buttons on the form.
@@ -188,9 +317,11 @@ public extension FeatureFormView /* Deprecated */ {
     /// This can happen when navigating through the associations in a `UtilityAssociationsFormElement`.
     /// - Parameter action: The closure to perform when the new feature form is shown.
     /// - Since: 200.8
-    /// - Note: Deprecated at 300.3. Use ``FeatureFormView/Model/selectedForm`` to
-    /// know when no form is selected (the group menu is visible).
-    @available(*, deprecated, message: "Use 'FeatureFormView.Model.selectedForm' instead.")
+    /// - Note: Deprecated at 300.3. Use the `selection` parameter on
+    /// ``FeatureFormView/init(forms:isPresented:selection:geometryStatuses:)``
+    /// or ``FeatureFormView/init(set:isPresented:selection:geometryStatuses:)``
+    /// instead.
+    @available(*, deprecated)
     func onFeatureFormChanged(perform action: @escaping (FeatureForm) -> Void) -> Self {
         var copy = self
         copy.onFeatureFormChangedAction = .init(action)
@@ -200,33 +331,12 @@ public extension FeatureFormView /* Deprecated */ {
     /// Sets a closure to perform when a form editing event occurs.
     /// - Parameter action: The closure to perform when the form editing event occurs.
     /// - Since: 200.8
-    /// - Note: Deprecated at 300.3. Use ``FeatureFormView/Model/editingEvents`` to
-    /// monitor editing events.
-    @available(*, deprecated, message: "Use 'FeatureFormView.Model.editingEvents' instead.")
+    /// - Note: Deprecated at 300.3. Use ``FeatureFormView/onEvent(perform:)`` to
+    /// monitor events.
+    @available(*, deprecated, message: "Use 'FeatureFormView.onEvent(perform:)' instead.")
     func onFormEditingEvent(perform action: @escaping (EditingEvent) -> Void) -> Self {
         var copy = self
         copy.onFormEditingEventAction = .init(action)
-        return copy
-    }
-    
-    /// Sets the visibility of validation errors on the form.
-    /// - Parameter visibility: The preferred visibility of validation errors in the form.
-    ///
-    /// `FeatureFormView` will automatically show validation errors on fields once they've received
-    /// user interaction or the user has attempted to save the form with the built-in "Save" buttons.
-    ///
-    /// If it's preferred that validation errors are always shown, override the default behavior with this
-    /// modifier, passing `.visible`.
-    ///
-    /// If the built-in "Save" button in the form footer has been hidden with
-    /// ``FeatureFormView/editingButtons(_:)``, use this modifier to make any validation
-    /// errors visible when the user attempts to save the form with a custom save button.
-    /// - Note: Deprecated at 300.3. Use ``FeatureFormView/Model/validationErrorVisibility`` to
-    /// override validation error visibility.
-    @available(*, deprecated, message: "Use 'FeatureFormView.Model.validationErrorVisibility' instead.")
-    func validationErrors(_ visibility: ValidationErrorVisibility) -> Self {
-        var copy = self
-        copy.validationErrorVisibilityExternal = visibility
         return copy
     }
 }
@@ -392,5 +502,23 @@ extension FeatureFormView.Customization {
         source: FeatureFormView.AttachmentSource
     ) async throws -> FeatureFormView.AttachmentSource? {
         return source
+    }
+}
+
+private extension FeatureFormView {
+    /// Computes the difference between two collections of UUIDs and calls a closure for each
+    /// addition and deletion.
+    /// - Parameters:
+    ///   - a: The first collection.
+    ///   - b: The second collection.
+    ///   - addition: The closure to run for every addition.
+    ///   - deletion: The closure to run for every deletion.
+    func sync(_ a: [UUID], with b: [UUID], addition: (UUID) -> Void, deletion: (UUID) -> Void) {
+        let setA = Set(a)
+        let setB = Set(b)
+        let additions = setB.subtracting(setA)
+        let deletions = setA.subtracting(setB)
+        additions.forEach(addition)
+        deletions.forEach(deletion)
     }
 }
