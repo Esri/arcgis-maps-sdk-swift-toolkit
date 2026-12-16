@@ -81,6 +81,13 @@ public struct FeatureFormView: View {
     
     /// The feature form view customization options to allow clients.
     var customization: Customization?
+    /// The user-provided closure to perform when a new feature form is shown in the navigation stack.
+    var onFeatureFormChangedAction: EquatableAction<FeatureForm>?
+    /// The user-provided closure to perform when a ``EditingEvent`` occurs.
+    @diagnose(DeprecatedDeclaration, as: ignored)
+    var onFormEditingEventAction: EquatableAction<FeatureFormView.EditingEvent>?
+    /// The developer configurable validation error visibility.
+    var validationErrorVisibilityExternal = ValidationErrorVisibility.automatic
     
     /// Initializes a Feature Form View.
     /// - Parameters:
@@ -104,6 +111,15 @@ public struct FeatureFormView: View {
                 if let newValue, let isPresented, newValue != isPresented.wrappedValue {
                     isPresented.wrappedValue = newValue
                 }
+            }
+            .onChange(of: onFeatureFormChangedAction) {
+                model.onFeatureFormChangedAction = onFeatureFormChangedAction?.action
+            }
+            .onChange(of: onFormEditingEventAction) {
+                model.onFormEditingEventAction = onFormEditingEventAction?.action
+            }
+            .onChange(of: validationErrorVisibilityExternal) {
+                model.validationErrorVisibility = validationErrorVisibilityExternal
             }
     }
     
@@ -174,8 +190,9 @@ public extension FeatureFormView /* Deprecated */ {
     /// know when no form is selected (the group menu is visible).
     @available(*, deprecated, message: "Use 'FeatureFormView.Model.selectedForm' instead.")
     func onFeatureFormChanged(perform action: @escaping (FeatureForm) -> Void) -> Self {
-        model.onFeatureFormChanged = action
-        return self
+        var copy = self
+        copy.onFeatureFormChangedAction = .init(action)
+        return copy
     }
     
     /// Sets a closure to perform when a form editing event occurs.
@@ -185,8 +202,9 @@ public extension FeatureFormView /* Deprecated */ {
     /// monitor editing events.
     @available(*, deprecated, message: "Use 'FeatureFormView.Model.editingEvents' instead.")
     func onFormEditingEvent(perform action: @escaping (EditingEvent) -> Void) -> Self {
-        model.onFormEditingEventAction = action
-        return self
+        var copy = self
+        copy.onFormEditingEventAction = .init(action)
+        return copy
     }
     
     /// Sets the visibility of validation errors on the form.
@@ -205,8 +223,9 @@ public extension FeatureFormView /* Deprecated */ {
     /// override validation error visibility.
     @available(*, deprecated, message: "Use 'FeatureFormView.Model.validationErrorVisibility' instead.")
     func validationErrors(_ visibility: ValidationErrorVisibility) -> Self {
-        model.validationErrorVisibility = visibility
-        return self
+        var copy = self
+        copy.validationErrorVisibilityExternal = visibility
+        return copy
     }
 }
 
