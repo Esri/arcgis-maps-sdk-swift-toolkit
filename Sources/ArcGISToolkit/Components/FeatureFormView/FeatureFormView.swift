@@ -106,6 +106,9 @@ public struct FeatureFormView: View {
     ///   - selection: The form selected in the view.
     ///   - geometryStatuses: The geometry statuses of the underlying features of forms in the
     ///   view, keyed by feature global IDs.
+    /// - Precondition: `FeatureForm` instances are not duplicated.
+    /// - Precondition: There is no more than one `FeatureForm` instance per unique
+    /// `ArcGISFeature`.
     /// - Since: 300.3
     public init(
         forms: Binding<[FeatureForm]>,
@@ -113,6 +116,14 @@ public struct FeatureFormView: View {
         selection: Binding<FeatureForm?>? = nil,
         geometryStatuses: [UUID : GeometryStatus?] = [:]
     ) {
+        precondition(
+            forms.wrappedValue.count == Set(forms.wrappedValue.map(ObjectIdentifier.init)).count,
+            "'FeatureForm' instances must not be duplicated."
+        )
+        precondition(
+            forms.wrappedValue.count == Set(forms.wrappedValue.map(\.feature.globalID)).count,
+            "There should be no more than one 'FeatureForm' instance per unique 'ArcGISFeature'."
+        )
         _forms = forms
         _model = .init(initialValue: .init(forms: forms.wrappedValue)!)
         self.geometryStatuses = geometryStatuses
