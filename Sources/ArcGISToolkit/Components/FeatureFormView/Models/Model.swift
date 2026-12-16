@@ -397,7 +397,7 @@ extension FeatureFormView {
         ///
         /// Supports deprecated modifier
         /// ``FeatureFormView/onFeatureFormChanged(perform:)``.
-        var onFeatureFormChanged: ((FeatureForm) -> Void)?
+        var onFeatureFormChangedAction: ((FeatureForm) -> Void)?
         
         /// The user-provided closure to perform when a ``EditingEvent`` occurs.
         ///
@@ -410,7 +410,7 @@ extension FeatureFormView {
         var selectedModel: FormModel? {
             didSet {
                 guard let selectedModel else { return }
-                onFeatureFormChanged?(selectedModel.featureForm)
+                onFeatureFormChangedAction?(selectedModel.featureForm)
                 selectedModel.evaluateExpressions()
             }
         }

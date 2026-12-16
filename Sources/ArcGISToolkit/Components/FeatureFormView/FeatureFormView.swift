@@ -87,6 +87,11 @@ public struct FeatureFormView: View {
     @Binding private var forms: [FeatureForm]
     /// The component's main model.
     @State private var model: Model
+    /// The user-provided closure to perform when a new feature form is shown in the navigation stack.
+    var onFeatureFormChangedAction: EquatableAction<FeatureForm>?
+    /// The user-provided closure to perform when a ``EditingEvent`` occurs.
+    @diagnose(DeprecatedDeclaration, as: ignored)
+    var onFormEditingEventAction: EquatableAction<FeatureFormView.EditingEvent>?
     /// <#Description#>
     private var selection: Binding<FeatureForm?>?
     /// The visibility of validation errors in the form(s).
@@ -208,6 +213,12 @@ public struct FeatureFormView: View {
                     model = .init()!
                 }
             }
+            .onChange(of: onFeatureFormChangedAction) {
+                model.onFeatureFormChangedAction = onFeatureFormChangedAction?.action
+            }
+            .onChange(of: onFormEditingEventAction) {
+                model.onFormEditingEventAction = onFormEditingEventAction?.action
+            }
             .onChange(of: validationErrorVisibility) {
                 model.validationErrorVisibility = validationErrorVisibility
             }
@@ -295,8 +306,9 @@ public extension FeatureFormView /* Deprecated */ {
     /// instead.
     @available(*, deprecated)
     func onFeatureFormChanged(perform action: @escaping (FeatureForm) -> Void) -> Self {
-        model.onFeatureFormChanged = action
-        return self
+        var copy = self
+        copy.onFeatureFormChangedAction = .init(action)
+        return copy
     }
     
     /// Sets a closure to perform when a form editing event occurs.
@@ -306,8 +318,9 @@ public extension FeatureFormView /* Deprecated */ {
     /// monitor events.
     @available(*, deprecated, message: "Use 'FeatureFormView.onEvent(perform:)' instead.")
     func onFormEditingEvent(perform action: @escaping (EditingEvent) -> Void) -> Self {
-        model.onFormEditingEventAction = action
-        return self
+        var copy = self
+        copy.onFormEditingEventAction = .init(action)
+        return copy
     }
 }
 
