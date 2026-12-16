@@ -83,6 +83,8 @@ public struct FeatureFormView: View {
     
     /// The feature form view customization options to allow clients.
     var customization: Customization?
+    /// The user-provided closure to perform when a new feature form is shown in the navigation stack.
+    var onFeatureFormChangedAction: EquatableAction<FeatureForm>?
     /// The user-provided closure to perform when a ``EditingEvent`` occurs.
     @diagnose(DeprecatedDeclaration, as: ignored)
     var onFormEditingEventAction: EquatableAction<FeatureFormView.EditingEvent>?
@@ -111,6 +113,9 @@ public struct FeatureFormView: View {
                 if let newValue, let isPresented, newValue != isPresented.wrappedValue {
                     isPresented.wrappedValue = newValue
                 }
+            }
+            .onChange(of: onFeatureFormChangedAction) {
+                model.onFeatureFormChangedAction = onFeatureFormChangedAction?.action
             }
             .onChange(of: onFormEditingEventAction) {
                 model.onFormEditingEventAction = onFormEditingEventAction?.action
@@ -187,8 +192,9 @@ public extension FeatureFormView /* Deprecated */ {
     /// know when no form is selected (the group menu is visible).
     @available(*, deprecated, message: "Use 'FeatureFormView.Model.selectedForm' instead.")
     func onFeatureFormChanged(perform action: @escaping (FeatureForm) -> Void) -> Self {
-        model.onFeatureFormChanged = action
-        return self
+        var copy = self
+        copy.onFeatureFormChangedAction = .init(action)
+        return copy
     }
     
     /// Sets a closure to perform when a form editing event occurs.
