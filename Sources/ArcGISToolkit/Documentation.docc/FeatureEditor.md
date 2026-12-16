@@ -82,4 +82,10 @@ layers and feature tables on the map displayed in the `MapView`.
 The feature editor displays its ``FeatureFormView`` and shared template picker 
 in an inspector. The add button and toolbar are shown in the 
 `Alignment.topTrailing` position on the `MapView`. The toolbar is displayed 
-vertically by default, but adapts its orientation based on available space.
+vertically by default, but adapts its orientation based on available space. The
+feature editor automatically adjusts the `MapView`'s content insets to account
+for the add button, toolbar, and inspector when they overlay the map.
+
+**Note**: ``ArcGIS/MapView/featureEditor(_:)`` will override other uses of
+`contentInsets(_:)`, `geometryEditor(_:)`,
+`onAttributionBarHeightChanged(perform:)`, and `onSingleTapGesture(perform:)`.
