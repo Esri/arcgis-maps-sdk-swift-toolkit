@@ -24,28 +24,6 @@ extension FeatureFormView {
     final class Model {
         // MARK: Public members
         
-        /// Resets the model, clearing all added forms.
-        ///
-        /// - Note: This can not be used when the model was created with a
-        /// `SharedTemplateFeatureCreationSet`. When it was, the underlying group is
-        /// considered final.
-        /*public*/ func reset() {
-            guard group.featureCreationSet == nil else { return }
-            clearSelection()
-            backStack.removeAll()
-            formModels.removeAll()
-            validationErrorVisibilityInternal = .automatic
-            for form in group.forms {
-                do {
-                    try group.removeForm(form)
-                } catch {
-                    Logger.featureFormView.error(
-                        "Failed to remove form from group. \(error.localizedDescription)"
-                    )
-                }
-            }
-        }
-        
         /// Sets the geometry status for the provided feature.
         ///
         /// When ``FeatureFormView/GeometryStatus/invalid`` or
