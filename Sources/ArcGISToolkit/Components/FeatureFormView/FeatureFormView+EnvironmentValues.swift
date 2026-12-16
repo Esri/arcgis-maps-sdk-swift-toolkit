@@ -26,20 +26,6 @@ extension EnvironmentValues /* FeatureFormView */ {
     /// elements is disabled.
     @Entry var navigationIsDisabled = false
     
-    /// The closure to perform when a ``EditingEvent`` occurs.
-    @Entry var onFormEditingEventAction: FormEditingEventAction?
-    
     /// The developer configurable validation error visibility.
     @Entry var validationErrorVisibilityExternal: FeatureFormView.ValidationErrorVisibility = .automatic
-}
-
-struct FormEditingEventAction: Identifiable {
-    @diagnose(DeprecatedDeclaration, as: ignored)
-    let action: (FeatureFormView.EditingEvent) -> Void
-    let id = UUID()
-    
-    @diagnose(DeprecatedDeclaration, as: ignored)
-    func callAsFunction(_ event: FeatureFormView.EditingEvent) {
-        action(event)
-    }
 }

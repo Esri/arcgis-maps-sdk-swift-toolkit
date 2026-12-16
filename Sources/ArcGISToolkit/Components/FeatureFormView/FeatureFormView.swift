@@ -81,7 +81,8 @@ public struct FeatureFormView: View {
     /// is used.
     @State private var legacyModel: Model?
     /// The user-provided closure to perform when a ``EditingEvent`` occurs.
-    private var onFormEditingEventAction: FormEditingEventAction?
+    @diagnose(DeprecatedDeclaration, as: ignored)
+    private var onFormEditingEventAction: EquatableAction<FeatureFormView.EditingEvent>?
     
     /// The feature form view customization options to allow clients.
     var customization: Customization?
@@ -109,7 +110,7 @@ public struct FeatureFormView: View {
                     isPresented.wrappedValue = newValue
                 }
             }
-            .onChange(of: onFormEditingEventAction?.id) {
+            .onChange(of: onFormEditingEventAction) {
                 model.onFormEditingEventAction = onFormEditingEventAction?.action
             }
     }
@@ -193,7 +194,7 @@ public extension FeatureFormView /* Deprecated */ {
     @available(*, deprecated, message: "Use 'FeatureFormView.Model.editingEvents' instead.")
     func onFormEditingEvent(perform action: @escaping (EditingEvent) -> Void) -> Self {
         var copy = self
-        copy.onFormEditingEventAction = .init(action: action)
+        copy.onFormEditingEventAction = .init(action)
         return copy
     }
     
