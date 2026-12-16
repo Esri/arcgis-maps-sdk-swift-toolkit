@@ -89,6 +89,8 @@ public struct FeatureFormView: View {
     @State private var model: Model
     /// <#Description#>
     private var selection: Binding<FeatureForm?>?
+    /// The visibility of validation errors in the form(s).
+    private var validationErrorVisibility = ValidationErrorVisibility.automatic
     
     /// Initializes a Feature Form View.
     /// - Parameters:
@@ -206,6 +208,9 @@ public struct FeatureFormView: View {
                     model = .init()!
                 }
             }
+            .onChange(of: validationErrorVisibility) {
+                model.validationErrorVisibility = validationErrorVisibility
+            }
     }
     
     /// Either the navigation stack for the ``FeatureFormView/Model/selectedForm`` or the
@@ -222,6 +227,22 @@ public struct FeatureFormView: View {
         .saveErrorAlert(model)
         .unsavedEditsAlert(model)
         .validationErrorsAlert(model)
+    }
+}
+
+public extension FeatureFormView {
+    /// Sets the visibility of validation errors on the form.
+    /// - Parameter visibility: The preferred visibility of validation errors in the form.
+    ///
+    /// `FeatureFormView` will automatically show validation errors on fields once they've received
+    /// user interaction or the user has attempted to save the form with the built-in "Save" buttons.
+    ///
+    /// If it's preferred that validation errors are always shown, override the default behavior with this
+    /// modifier, passing `.visible`.
+    func validationErrors(_ visibility: ValidationErrorVisibility) -> Self {
+        var copy = self
+        copy.validationErrorVisibility = visibility
+        return copy
     }
 }
 
@@ -284,26 +305,6 @@ public extension FeatureFormView /* Deprecated */ {
     @available(*, deprecated, message: "Use 'FeatureFormView.Model.editingEvents' instead.")
     func onFormEditingEvent(perform action: @escaping (EditingEvent) -> Void) -> Self {
         model.onFormEditingEventAction = action
-        return self
-    }
-    
-    /// Sets the visibility of validation errors on the form.
-    /// - Parameter visibility: The preferred visibility of validation errors in the form.
-    ///
-    /// `FeatureFormView` will automatically show validation errors on fields once they've received
-    /// user interaction or the user has attempted to save the form with the built-in "Save" buttons.
-    ///
-    /// If it's preferred that validation errors are always shown, override the default behavior with this
-    /// modifier, passing `.visible`.
-    ///
-    /// If the built-in "Save" button in the form footer has been hidden with
-    /// ``FeatureFormView/editingButtons(_:)``, use this modifier to make any validation
-    /// errors visible when the user attempts to save the form with a custom save button.
-    /// - Note: Deprecated at 300.3. Use ``FeatureFormView/Model/validationErrorVisibility`` to
-    /// override validation error visibility.
-    @available(*, deprecated, message: "Use 'FeatureFormView.Model.validationErrorVisibility' instead.")
-    func validationErrors(_ visibility: ValidationErrorVisibility) -> Self {
-        model.validationErrorVisibility = visibility
         return self
     }
 }
