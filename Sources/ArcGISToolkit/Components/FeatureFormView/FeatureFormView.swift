@@ -101,7 +101,7 @@ public struct FeatureFormView: View {
     }
     
     public var body: some View {
-        groupMenuOrFormStack
+        navigationStack
             .environment(\.customization, customization)
             .environment(model)
             .onAppear {
@@ -123,16 +123,14 @@ public struct FeatureFormView: View {
             }
     }
     
-    /// Either the navigation stack for the ``FeatureFormView/Model/selectedForm`` or the
-    /// group menu if no form is selected.
-    var groupMenuOrFormStack: some View {
-        Group {
-            if let formModel = model.selectedModel {
-                FormStack(formModel: formModel)
-            } else {
-                GroupMenu()
-                    .transition(.move(edge: .bottom))
-            }
+    /// The navigation stack for the component.
+    var navigationStack: some View {
+        @Bindable var model = model
+        return NavigationStack(path: $model.navigationPath) {
+            GroupMenu()
+                .navigationDestination(for: NavigationPathItem.self) { item in
+                    NavigationDestination(item: item)
+                }
         }
         .saveErrorAlert(model)
         .unsavedEditsAlert(model)

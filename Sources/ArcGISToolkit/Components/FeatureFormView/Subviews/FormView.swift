@@ -19,6 +19,8 @@ extension FeatureFormView {
     struct FormView: View {
         /// The model for the stack view containing the form.
         @Environment(FormModel.self) var formModel
+        /// The model for the feature form view.
+        @Environment(Model.self) private var groupModel
         
         var body: some View {
             ScrollViewReader { scrollView in
@@ -55,6 +57,8 @@ extension FeatureFormView {
                     }
                 }
             }
+            .navigationBarBackButtonHidden(!groupModel.multiFormModeIsActive)
+            .navigationTitle(formModel.title)
 #if os(iOS)
             .scrollDismissesKeyboard(.immediately)
 #endif

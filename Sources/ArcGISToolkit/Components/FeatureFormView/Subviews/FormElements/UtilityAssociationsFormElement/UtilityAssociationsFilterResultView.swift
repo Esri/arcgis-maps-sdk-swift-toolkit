@@ -20,6 +20,8 @@ extension FeatureFormView {
     struct UtilityAssociationsFilterResultView: View {
         /// The model for the feature form which presented this view.
         @Environment(FormModel.self) var formModel
+        /// The model for the feature form view.
+        @Environment(Model.self) private var groupModel
         
         /// A Boolean value indicating whether the element is editable.
         @State private var isEditable = false
@@ -64,7 +66,7 @@ extension FeatureFormView {
                     Section {
                         ForEach(groupResults, id: \.name) { groupResult in
                             Button {
-                                formModel.navigationPath.append(
+                                groupModel.navigationPath.append(
                                     NavigationPathItem.utilityAssociationGroupResultView(
                                         form,
                                         element,
@@ -88,6 +90,7 @@ extension FeatureFormView {
                     }
                 }
             }
+            .navigationTitle(filter.title, subtitle: formModel.title)
             .onChange(of: formModel.hasEdits) {
                 associationsFilterResultsModel?.fetchResults()
             }
@@ -99,7 +102,7 @@ extension FeatureFormView {
         
         var addAssociationButton: some View {
             Button {
-                formModel.navigationPath.append(
+                groupModel.navigationPath.append(
                     NavigationPathItem.utilityAssociationFeatureSourcesView(
                         form,
                         element,
