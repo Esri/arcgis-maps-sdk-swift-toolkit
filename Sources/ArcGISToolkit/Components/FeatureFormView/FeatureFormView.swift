@@ -150,13 +150,7 @@ public struct FeatureFormView: View {
             .onAppear {
                 model.isPresented = isPresented?.wrappedValue
             }
-            .onChange(of: model.isPresented) { _, newValue in
-                if let newValue, let isPresented, newValue != isPresented.wrappedValue {
-                    isPresented.wrappedValue = newValue
-                }
-            }
             .onChange(of: forms.compactMap(\.feature.globalID)) { oldIDs, newIDs in
-                // Sync `forms` from binding to model
                 sync(oldIDs, with: newIDs) { addedID in
                     if let addedForm = forms.first(where: { $0.feature.globalID == addedID }) {
                         model.add(addedForm)
@@ -167,8 +161,12 @@ public struct FeatureFormView: View {
                     }
                 }
             }
+            .onChange(of: geometryStatuses) {
+                for (globalID, status) in geometryStatuses {
+                    model.setGeometryStatus(status, for: globalID)
+                }
+            }
             .onChange(of: model.forms.compactMap(\.feature.globalID)) { oldIDs, newIDs in
-                // Sync `forms` from model to binding
                 guard set == nil else {
                     // When the view is initialized with a feature creation set,
                     // `model.forms` will still be populated but there is no
@@ -184,36 +182,13 @@ public struct FeatureFormView: View {
                     forms.removeAll(where: { $0.feature.globalID == deletedID })
                 }
             }
-            .onChange(
-                of: selection?.wrappedValue != nil
-                ? EquatableObject(object: selection!.wrappedValue!)
-                : nil
-            ) {
-                // Sync `selection` from binding to model
-                if let form = selection?.wrappedValue,
-                   form.feature.globalID != model.selectedForm?.feature.globalID {
-                    model.select(form)
+            .onChange(of: model.isPresented) { _, newValue in
+                if let newValue, let isPresented, newValue != isPresented.wrappedValue {
+                    isPresented.wrappedValue = newValue
                 }
             }
-            .onChange(
-                of: model.selectedForm != nil
-                ? EquatableObject(object: model.selectedForm!)
-                : nil
-            ) {
-                // Sync `selection` from model to binding
+            .onChange(of: model.selectedForm?.feature.globalID) {
                 selection?.wrappedValue = model.selectedForm
-            }
-            .onChange(of: geometryStatuses) {
-                for (globalID, status) in geometryStatuses {
-                    model.setGeometryStatus(status, for: globalID)
-                }
-            }
-            .onChange(of: set != nil ? ObjectIdentifier(set!) : nil) {
-                if let set {
-                    model = .init(featureCreationSet: set)
-                } else {
-                    model = .init()!
-                }
             }
             .onChange(of: onEventAction) {
                 model.onEventAction = onEventAction?.action
@@ -223,6 +198,19 @@ public struct FeatureFormView: View {
             }
             .onChange(of: onFormEditingEventAction) {
                 model.onFormEditingEventAction = onFormEditingEventAction?.action
+            }
+            .onChange(of: (selection?.wrappedValue as? FeatureForm)?.feature.globalID) {
+                if let form = selection?.wrappedValue,
+                   form.feature.globalID != model.selectedForm?.feature.globalID {
+                    model.select(form)
+                }
+            }
+            .onChange(of: set != nil ? ObjectIdentifier(set!) : nil) {
+                if let set {
+                    model = .init(featureCreationSet: set)
+                } else {
+                    model = .init()!
+                }
             }
             .onChange(of: validationErrorVisibility) {
                 model.validationErrorVisibility = validationErrorVisibility
