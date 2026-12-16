@@ -289,7 +289,7 @@ extension FeatureFormView {
                 callBack(editingEventEquivalent)
             }
             deliverToCallback()
-            eventStreamContinuation.yield(event)
+            onEventAction?(event)
         }
         
         /// Finishes editing the underlying group of feature forms after first evaluating
@@ -391,6 +391,9 @@ extension FeatureFormView {
         var multiFormModeIsActive: Bool {
             forms.count > 1
         }
+        
+        /// The user-provided closure to perform when an ``Event`` occurs.
+        var onEventAction: ((Event) -> Void)?
         
         /// The user-provided closure to perform when a new feature form is shown in the
         /// navigation stack.

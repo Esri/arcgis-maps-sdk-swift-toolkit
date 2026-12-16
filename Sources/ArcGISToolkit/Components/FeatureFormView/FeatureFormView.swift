@@ -87,8 +87,10 @@ public struct FeatureFormView: View {
     @Binding private var forms: [FeatureForm]
     /// The component's main model.
     @State private var model: Model
+    /// The user-provided closure to perform when an ``Event`` occurs.
+    private var onEventAction: EquatableAction<Event>?
     /// The user-provided closure to perform when a new feature form is shown in the navigation stack.
-    var onFeatureFormChangedAction: EquatableAction<FeatureForm>?
+    private var onFeatureFormChangedAction: EquatableAction<FeatureForm>?
     /// The user-provided closure to perform when a ``EditingEvent`` occurs.
     @diagnose(DeprecatedDeclaration, as: ignored)
     var onFormEditingEventAction: EquatableAction<FeatureFormView.EditingEvent>?
@@ -213,6 +215,9 @@ public struct FeatureFormView: View {
                     model = .init()!
                 }
             }
+            .onChange(of: onEventAction) {
+                model.onEventAction = onEventAction?.action
+            }
             .onChange(of: onFeatureFormChangedAction) {
                 model.onFeatureFormChangedAction = onFeatureFormChangedAction?.action
             }
@@ -242,6 +247,15 @@ public struct FeatureFormView: View {
 }
 
 public extension FeatureFormView {
+    /// Sets a closure to perform when an event occurs.
+    /// - Parameter action: The closure to perform when the event occurs.
+    /// - Since: 300.3
+    func onEvent(perform action: @escaping (Event) -> Void) -> Self {
+        var copy = self
+        copy.onEventAction = .init(action)
+        return copy
+    }
+    
     /// Sets the visibility of validation errors on the form.
     /// - Parameter visibility: The preferred visibility of validation errors in the form.
     ///
