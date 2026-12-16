@@ -202,7 +202,7 @@ public struct FeatureFormView: View {
                     isPresented.wrappedValue = newValue
                 }
             }
-            .onChange(of: model.selectedForm?.feature.globalID) {
+            .onChange(of: model.selectedForm?.feature.globalID, initial: true) {
                 selection?.wrappedValue = model.selectedForm
             }
             .onChange(of: onEventAction) {
