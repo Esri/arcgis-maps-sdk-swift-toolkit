@@ -75,7 +75,7 @@ import UniformTypeIdentifiers
 /// - Since: 200.4
 public struct FeatureFormView: View {
     /// <#Description#>
-    private let geometryStatuses: [UUID : GeometryStatus?]
+    private let geometryStatuses: [UUID: GeometryStatus]
     /// <#Description#>
     private let isPresented: Binding<Bool>?
     /// <#Description#>
@@ -114,7 +114,7 @@ public struct FeatureFormView: View {
         forms: Binding<[FeatureForm]>,
         isPresented: Binding<Bool>? = nil,
         selection: Binding<FeatureForm?>? = nil,
-        geometryStatuses: [UUID : GeometryStatus?] = [:]
+        geometryStatuses: [UUID: GeometryStatus] = [:]
     ) {
         precondition(
             forms.wrappedValue.count == Set(forms.wrappedValue.map(ObjectIdentifier.init)).count,
@@ -144,7 +144,7 @@ public struct FeatureFormView: View {
         set: SharedTemplateFeatureCreationSet,
         isPresented: Binding<Bool>? = nil,
         selection: Binding<FeatureForm?>? = nil,
-        geometryStatuses: [UUID : GeometryStatus?] = [:]
+        geometryStatuses: [UUID: GeometryStatus] = [:]
     ) {
         _forms = .constant([])
         _model = .init(initialValue: .init(featureCreationSet: set))
@@ -173,6 +173,10 @@ public struct FeatureFormView: View {
                 }
             }
             .onChange(of: geometryStatuses) {
+                let allIDs = Set(model.forms.compactMap(\.feature.globalID))
+                let reportedIDs = Set(geometryStatuses.keys)
+                let removals = allIDs.subtracting(reportedIDs)
+                removals.forEach { model.setGeometryStatus(nil, for: $0) }
                 for (globalID, status) in geometryStatuses {
                     model.setGeometryStatus(status, for: globalID)
                 }
