@@ -84,22 +84,20 @@ public extension FeatureFormView {
             }
         }
         
-        /// Sets the geometry status for the provided feature.
+        /// Sets the geometry status for the provided form.
         ///
         /// When ``FeatureFormView/GeometryStatus/invalid`` or
         /// ``FeatureFormView/GeometryStatus/valid`` are provided, the component
-        /// considers the feature edited. If `.none`, the component considers the feature
-        /// not-edited.
+        /// considers the form edited. If `.none`, the component considers the form not-edited.
         /// - Parameters:
-        ///   - status: The status of the in-memory feature's geometry.
-        ///   - feature: The feature to update the geometry edit status for.
+        ///   - status: The geometry status of the in-memory feature for the provided form.
+        ///   - form: The form to set the geometry status for.
         /// - Since: 300.3
         public func setGeometryStatus(
             _ status: GeometryStatus?,
-            for feature: ArcGISFeature
+            for form: FeatureForm
         ) {
-            guard let id = feature.globalID else { return }
-            formModel(id: id)?.geometryStatus = status
+            formModel(for: form)?.geometryStatus = status
         }
         
         /// A stream of ``FeatureFormView/Event``s.
@@ -154,15 +152,19 @@ public extension FeatureFormView {
             
             guard !groupIsFinal else { return }
             
-            guard let id = form.feature.globalID else {
-                Logger.featureFormView.warning(
-                    "The feature cannot be added because the its global ID is not available."
+            let formObjectID = ObjectIdentifier(form)
+            guard !formModels.keys.contains(formObjectID) else {
+                Logger.featureFormView.info(
+                    "Form \(formObjectID.debugDescription) already belongs to this group."
                 )
                 return
             }
             
-            guard !formModels.keys.contains(id) else {
-                Logger.featureFormView.info("Feature \(id.description) is already added.")
+            if let featureGlobalID = form.feature.globalID,
+               formModels.values.map(\.featureForm.feature.globalID).contains(featureGlobalID) {
+                Logger.featureFormView.info(
+                    "A form for a feature with global ID \(featureGlobalID) already belongs to this group."
+                )
                 return
             }
             
@@ -194,17 +196,18 @@ public extension FeatureFormView {
             }
         }
         
-        /// Returns a form model for a form in the group with a feature with a matching global ID.
+        /// Returns a form model for a form in the group.
         ///
         /// If no such model exists in the set of form models but the form is in the group, a new
         /// model is created and added to the set before being returned.
-        /// - Parameter globalID: The global ID of a feature.
+        /// - Parameter form: The form the model is requested for.
         /// - Returns: The matching form model.
-        func formModel(id globalID: UUID) -> FormModel? {
-            return if let model = formModels[globalID] {
+        func formModel(for form: FeatureForm) -> FormModel? {
+            let objectID = ObjectIdentifier(form)
+            return if let model = formModels[objectID] {
                 model
             } else if let groupMember = group.forms.first(
-                where: { $0.feature.globalID == globalID }
+                where: { ObjectIdentifier($0) == objectID }
             ) {
                 addFormModel(groupMember)
             } else {
@@ -279,8 +282,7 @@ public extension FeatureFormView {
         ///   - clearHistory: A Boolean value indicating whether the selection should reset
         ///   the navigation path.
         func select(_ form: FeatureForm, clearHistory: Bool = false) {
-            guard let globalID = form.feature.globalID else { return }
-            if let model = formModel(id: globalID) {
+            if let model = formModel(for: form) {
                 select(model, clearHistory: clearHistory)
             }
         }
@@ -362,9 +364,8 @@ public extension FeatureFormView {
         
         /// The model for the selected form.
         var selectedModel: FormModel? {
-            if let presentedForm = navigationPath.last?.form,
-               let globalID = presentedForm.feature.globalID {
-                return formModel(id: globalID)
+            if let presentedForm = navigationPath.last?.form {
+                return formModel(for: presentedForm)
             } else {
                 return nil
             }
@@ -403,17 +404,11 @@ public extension FeatureFormView {
             _ form: FeatureForm,
             isAssociation: Bool = false
         ) -> FormModel? {
-            guard let globalID = form.feature.globalID else {
-                Logger.featureFormView.error(
-                    "Couldn't get GlobalID to make FormModel."
-                )
-                return nil
-            }
             let newModel = FormModel(
                 featureForm: form,
                 createdViaUtilityAssociation: isAssociation
             )
-            formModels[globalID] = newModel
+            formModels[ObjectIdentifier(form)] = newModel
             return newModel
         }
         
@@ -450,8 +445,8 @@ public extension FeatureFormView {
         /// The async stream of events.
         private let (eventStream, eventStreamContinuation) = AsyncStream.makeStream(of: Event.self)
         
-        /// Form view models, keyed by feature global IDs.
-        private var formModels: [UUID: FormModel] = [:]
+        /// Form models, keyed by the object identifier of their underlying feature form.
+        private var formModels: [ObjectIdentifier: FormModel] = [:]
         
         /// The underlying feature form group.
         private let group: FeatureFormGroup
