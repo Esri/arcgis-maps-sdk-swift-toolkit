@@ -252,8 +252,8 @@ public extension FeatureFormView /* Deprecated */ {
     ///   - root: The feature form defining the editing experience.
     ///   - isPresented: A Boolean value indicating if the view is presented.
     /// - Since: 200.8
-    /// - Note: Deprecated at 300.3. Use ``FeatureFormView/init(model:isPresented:)`` instead.
-    @available(*, deprecated, renamed: "FeatureFormView.init(model:isPresented:)")
+    /// - Note: Deprecated at 300.3. Use ``FeatureFormView/init(forms:isPresented:selection:geometryStatuses:)`` instead.
+    @available(*, deprecated, renamed: "FeatureFormView.init(forms:isPresented:selection:geometryStatuses:)")
     init(root: FeatureForm, isPresented: Binding<Bool>? = nil) {
         _forms = .constant([root])
         _model = .init(initialValue: .init(forms: [root])!)
@@ -289,9 +289,11 @@ public extension FeatureFormView /* Deprecated */ {
     /// This can happen when navigating through the associations in a `UtilityAssociationsFormElement`.
     /// - Parameter action: The closure to perform when the new feature form is shown.
     /// - Since: 200.8
-    /// - Note: Deprecated at 300.3. Use ``FeatureFormView/Model/selectedForm`` to
-    /// know when no form is selected (the group menu is visible).
-    @available(*, deprecated, message: "Use 'FeatureFormView.Model.selectedForm' instead.")
+    /// - Note: Deprecated at 300.3. Use the `selection` parameter on
+    /// ``FeatureFormView/init(forms:isPresented:selection:geometryStatuses:)``
+    /// or ``FeatureFormView/init(set:isPresented:selection:geometryStatuses:)``
+    /// instead.
+    @available(*, deprecated)
     func onFeatureFormChanged(perform action: @escaping (FeatureForm) -> Void) -> Self {
         model.onFeatureFormChanged = action
         return self
@@ -300,9 +302,9 @@ public extension FeatureFormView /* Deprecated */ {
     /// Sets a closure to perform when a form editing event occurs.
     /// - Parameter action: The closure to perform when the form editing event occurs.
     /// - Since: 200.8
-    /// - Note: Deprecated at 300.3. Use ``FeatureFormView/Model/editingEvents`` to
-    /// monitor editing events.
-    @available(*, deprecated, message: "Use 'FeatureFormView.Model.editingEvents' instead.")
+    /// - Note: Deprecated at 300.3. Use ``FeatureFormView/onEvent(perform:)`` to
+    /// monitor events.
+    @available(*, deprecated, message: "Use 'FeatureFormView.onEvent(perform:)' instead.")
     func onFormEditingEvent(perform action: @escaping (EditingEvent) -> Void) -> Self {
         model.onFormEditingEventAction = action
         return self
