@@ -80,12 +80,12 @@ public struct FeatureFormView: View {
     /// A model created for the user when ``FeatureFormView.init(root:isPresented:)``
     /// is used.
     @State private var legacyModel: Model?
-    /// The user-provided closure to perform when a ``EditingEvent`` occurs.
-    @diagnose(DeprecatedDeclaration, as: ignored)
-    private var onFormEditingEventAction: EquatableAction<FeatureFormView.EditingEvent>?
     
     /// The feature form view customization options to allow clients.
     var customization: Customization?
+    /// The user-provided closure to perform when a ``EditingEvent`` occurs.
+    @diagnose(DeprecatedDeclaration, as: ignored)
+    var onFormEditingEventAction: EquatableAction<FeatureFormView.EditingEvent>?
     
     /// Initializes a Feature Form View.
     /// - Parameters:
