@@ -474,8 +474,8 @@ extension FeatureFormView.Customization {
 }
 
 private extension FeatureFormView {
-    /// Computes the difference between two sets of UUIDs and calls a closure for each addition and
-    /// deletion.
+    /// Computes the difference between two collections of UUIDs and calls a closure for each
+    /// addition and deletion.
     /// - Parameters:
     ///   - a: The first collection.
     ///   - b: The second collection.
