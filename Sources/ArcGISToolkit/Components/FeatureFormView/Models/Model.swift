@@ -351,7 +351,7 @@ public extension FeatureFormView {
         ///
         /// Supports deprecated modifier
         /// ``FeatureFormView/onFeatureFormChanged(perform:)``.
-        var onFeatureFormChanged: ((FeatureForm) -> Void)?
+        var onFeatureFormChangedAction: ((FeatureForm) -> Void)?
         
         /// The user-provided closure to perform when a ``EditingEvent`` occurs.
         ///
