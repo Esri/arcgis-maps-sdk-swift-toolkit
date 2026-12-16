@@ -18,14 +18,4 @@ import SwiftUI
 extension EnvironmentValues /* FeatureFormView */ {
     /// The feature form view customization options provided by the client.
     @Entry var customization: FeatureFormView.Customization?
-    
-    /// The visibility of the "save" and "discard" buttons.
-    @Entry var editingButtonVisibility: Visibility = .automatic
-    
-    /// The environment value which declares whether navigation to forms for features associated via utility association form
-    /// elements is disabled.
-    @Entry var navigationIsDisabled = false
-    
-    /// The developer configurable validation error visibility.
-    @Entry var validationErrorVisibilityExternal: FeatureFormView.ValidationErrorVisibility = .automatic
 }
