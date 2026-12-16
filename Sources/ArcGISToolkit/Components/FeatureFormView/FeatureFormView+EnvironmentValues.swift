@@ -34,9 +34,11 @@ extension EnvironmentValues /* FeatureFormView */ {
 }
 
 struct FormEditingEventAction: Identifiable {
+    @diagnose(DeprecatedDeclaration, as: ignored)
     let action: (FeatureFormView.EditingEvent) -> Void
     let id = UUID()
     
+    @diagnose(DeprecatedDeclaration, as: ignored)
     func callAsFunction(_ event: FeatureFormView.EditingEvent) {
         action(event)
     }
