@@ -24,48 +24,6 @@ extension FeatureFormView {
     final class Model {
         // MARK: Public members
         
-        /// Initializes a model for the view, creating a `FeatureFormGroup` with the provided
-        /// forms.
-        /// - Parameter forms: The initial set of forms to be edited in the view.
-        /// - Returns: An initialized model, or `nil` if any of the forms have already been used
-        /// to initialize another model.
-        /*public*/ convenience init?(forms: [FeatureForm] = []) {
-            guard let group = FeatureFormGroup(forms: forms) else { return nil }
-            self.init(group: group)
-        }
-        
-        /// Initializes a model for the view, creating a a `FeatureFormGroup` with a shared
-        /// template feature set.
-        ///
-        /// The members of a `FeatureFormGroup` are not editable when it is created with a
-        /// shared template feature creation set.
-        /// - Parameter featureCreationSet: The set to create the underlying
-        /// `FeatureFormGroup` with.
-        /// - Returns: An initialized model.
-        /*public*/ convenience init(
-            featureCreationSet: SharedTemplateFeatureCreationSet
-        ) {
-            fatalError("Not implemented.")
-//            guard let group = FeatureFormGroup(
-//                featureCreationSet: featureCreationSet
-//            ) else { return nil }
-//            self.init(group: group)
-        }
-        
-        /// Adds a `FeatureForm` to the underlying `FeatureFormGroup`.
-        /// - Parameters:
-        ///   - form: The new form to be added to the group.
-        ///   - select: A Boolean value indicating whether the added form should
-        /// become the ``selectedForm``.
-        ///
-        /// - Note: This can not be used when the model was created with a
-        /// `SharedTemplateFeatureCreationSet`. When it was, the underlying group is
-        /// considered final.
-        /*public*/ func add(_ form: FeatureForm, select: Bool = false) {
-            guard group.featureCreationSet == nil else { return }
-            add(form, select: select, recordAsBrowsed: false)
-        }
-        
         /// Resets the model, clearing all added forms.
         ///
         /// - Note: This can not be used when the model was created with a
@@ -125,10 +83,52 @@ extension FeatureFormView {
         
         // MARK: Internal members
         
+        /// Initializes a model for the view, creating a `FeatureFormGroup` with the provided
+        /// forms.
+        /// - Parameter forms: The initial set of forms to be edited in the view.
+        /// - Returns: An initialized model, or `nil` if any of the forms have already been used
+        /// to initialize another model.
+        convenience init?(forms: [FeatureForm] = []) {
+            guard let group = FeatureFormGroup(forms: forms) else { return nil }
+            self.init(group: group)
+        }
+        
+        /// Initializes a model for the view, creating a a `FeatureFormGroup` with a shared
+        /// template feature set.
+        ///
+        /// The members of a `FeatureFormGroup` are not editable when it is created with a
+        /// shared template feature creation set.
+        /// - Parameter featureCreationSet: The set to create the underlying
+        /// `FeatureFormGroup` with.
+        /// - Returns: An initialized model.
+        convenience init(
+            featureCreationSet: SharedTemplateFeatureCreationSet
+        ) {
+            fatalError("Not implemented.")
+//            guard let group = FeatureFormGroup(
+//                featureCreationSet: featureCreationSet
+//            ) else { return nil }
+//            self.init(group: group)
+        }
+        
         isolated deinit {
             taskForDiscarding?.cancel()
             taskForInitialEvaluation?.cancel()
             taskForSaving?.cancel()
+        }
+        
+        /// Adds a `FeatureForm` to the underlying `FeatureFormGroup`.
+        /// - Parameters:
+        ///   - form: The new form to be added to the group.
+        ///   - select: A Boolean value indicating whether the added form should
+        /// become the ``selectedForm``.
+        ///
+        /// - Note: This can not be used when the model was created with a
+        /// `SharedTemplateFeatureCreationSet`. When it was, the underlying group is
+        /// considered final.
+        func add(_ form: FeatureForm, select: Bool = false) {
+            guard group.featureCreationSet == nil else { return }
+            add(form, select: select, recordAsBrowsed: false)
         }
         
         /// Adds a `FeatureForm` to the group.
