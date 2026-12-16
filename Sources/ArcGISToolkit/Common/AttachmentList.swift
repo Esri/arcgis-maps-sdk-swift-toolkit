@@ -33,18 +33,30 @@ struct AttachmentRow: View  {
     /// The model representing the attachment to display.
     @ObservedObject var attachmentModel: AttachmentModel
     
+    /// A Boolean value indicating whether the download alert is presented.
+    @State private var downloadAlertIsPresented = false
+    
+    /// A Boolean value indicating if the attachment is loading.
+    @State private var isLoading = false
+    
     /// The url of the the attachment, used to display the attachment via `QuickLook`.
     @State private var url: URL?
     
     var body: some View {
         HStack {
-            // The attachment name, size, and thumbnail is tappable when the file is downloaded so it is wrapped in a button
-            // to make it accessible to the keyboard and other accessibility controls
+            // The attachment row is a button that can be tapped anywhere to download the file or to open the file
+            // if the file is already downloaded. 
             // WCAG 2.1.1 Keyboard (Level A)
             Button {
                 if attachmentModel.loadStatus == .loaded {
                     // Set the url to trigger `.quickLookPreview`.
                     url = attachmentModel.attachment.fileURL
+                } else {
+                    if attachmentModel.attachment.measuredSize.value.isZero {
+                        downloadAlertIsPresented = true
+                    } else if attachmentModel.loadStatus == .notLoaded {
+                        isLoading = true
+                    }
                 }
             } label: {
                 HStack {
@@ -58,87 +70,48 @@ struct AttachmentRow: View  {
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    
+                    AttachmentLoadStatusView(attachmentModel: attachmentModel)
                 }
             }
-            // Button is only tappable when the file is downloaded so update the accessibility labels to accurately reflect that
-            // WCAG 2.4.6 Headings and Labels (Level AA)
-            .accessibilityAddTraits(
-                attachmentModel.loadStatus != .loaded
-                ? .isStaticText
-                : .isButton
-            )
-            .accessibilityRemoveTraits(
-                attachmentModel.loadStatus != .loaded
-                ? .isButton
-                : .isStaticText
-            )
-            
-            if attachmentModel.loadStatus != .loaded {
-                AttachmentLoadButton(attachmentModel: attachmentModel)
+            .alert(Text.emptyAttachmentDownloadErrorMessage, isPresented: $downloadAlertIsPresented) {}
+            .task(id: isLoading) {
+                guard isLoading else { return }
+                defer { isLoading = false }
+                await attachmentModel.load()
             }
         }
         .quickLookPreview($url)
     }
 }
 
-/// View displaying a button used to load an attachment.
-struct AttachmentLoadButton: View  {
+/// A view that corresponds to the attachment's load status
+struct AttachmentLoadStatusView: View  {
     @ObservedObject var attachmentModel: AttachmentModel
     
-    /// A Boolean value indicating whether the download alert is presented.
-    @State private var downloadAlertIsPresented = false
-    
-    /// A Boolean value indicating if the attachment is loading.
-    @State private var isLoading = false
-    
     var body: some View {
-        Button {
-            if attachmentModel.attachment.measuredSize.value.isZero {
-                downloadAlertIsPresented = true
-            } else if attachmentModel.loadStatus == .notLoaded {
-                isLoading = true
-            }
-        } label: {
-            Group {
-                switch attachmentModel.loadStatus {
-                case .notLoaded:
-                    Image(systemName: "square.and.arrow.down")
-                        .resizable()
-                        .accessibilityLabel(
-                            LocalizedStringResource(
-                                "Download \(attachmentModel.name)",
-                                bundle: .toolkitModule,
-                                comment: """
-                                    An accessibility label for a button that downloads an attachment. \
-                                    The parameter is the name of the attachment.
-                                    """
-                            )
-                        )
-                        .aspectRatio(contentMode: .fit)
+        Group {
+            switch attachmentModel.loadStatus {
+            case .notLoaded:
+                Image(systemName: "square.and.arrow.down")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
 #if !os(visionOS)
-                        .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.accentColor)
 #endif
-                case .loading:
-                    ProgressView()
-                case .loaded:
-                    EmptyView()
-                case .failed:
-                    Image(systemName: "exclamationmark.circle.fill")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .foregroundStyle(.red)
-                        .background(Color.clear)
-                }
+            case .loading:
+                ProgressView()
+            case .loaded:
+                EmptyView()
+            case .failed:
+                Image(systemName: "exclamationmark.circle.fill")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .foregroundStyle(.red)
+                    .background(Color.clear)
             }
-            .frame(width: 24, height: 24)
-            .padding(.leading)
         }
-        .alert(Text.emptyAttachmentDownloadErrorMessage, isPresented: $downloadAlertIsPresented) {}
-        .disabled(isLoading)
-        .task(id: isLoading) {
-            guard isLoading else { return }
-            defer { isLoading = false }
-            await attachmentModel.load()
-        }
+        .frame(width: 24, height: 24)
+        .padding(.leading)
     }
 }
