@@ -80,6 +80,8 @@ public struct FeatureFormView: View {
     /// A model created for the user when ``FeatureFormView.init(root:isPresented:)``
     /// is used.
     @State private var legacyModel: Model?
+    /// The user-provided closure to perform when a ``EditingEvent`` occurs.
+    private var onFormEditingEventAction: FormEditingEventAction?
     
     /// The feature form view customization options to allow clients.
     var customization: Customization?
@@ -106,6 +108,9 @@ public struct FeatureFormView: View {
                 if let newValue, let isPresented, newValue != isPresented.wrappedValue {
                     isPresented.wrappedValue = newValue
                 }
+            }
+            .onChange(of: onFormEditingEventAction?.id) {
+                model.onFormEditingEventAction = onFormEditingEventAction?.action
             }
     }
     
