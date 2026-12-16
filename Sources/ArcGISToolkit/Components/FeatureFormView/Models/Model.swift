@@ -22,43 +22,6 @@ extension FeatureFormView {
     /// - Since: 300.3
     @MainActor @Observable
     final class Model {
-        // MARK: Public members
-        
-        /// Sets the geometry status for the provided feature.
-        ///
-        /// When ``FeatureFormView/GeometryStatus/invalid`` or
-        /// ``FeatureFormView/GeometryStatus/valid`` are provided, the component
-        /// considers the feature edited. If `.none`, the component considers the feature
-        /// not-edited.
-        /// - Parameters:
-        ///   - status: The status of the in-memory feature's geometry.
-        ///   - id: The global ID of the feature to update the geometry status for.
-        /// - Since: 300.3
-        /*public*/ func setGeometryStatus(
-            _ status: GeometryStatus?,
-            for id: UUID
-        ) {
-            formModel(id: id)?.geometryStatus = status
-        }
-        
-        /// The forms being edited in the underlying `FeatureFormGroup`.
-        /*public*/ var forms: [FeatureForm] {
-            formModels
-                .values
-                .filter { model in
-                    !model.createdViaUtilityAssociation
-                    || model.hasAttributeOrGeometryEdits
-                }
-                .map(\.featureForm)
-        }
-        
-        /// The form selected in the component.
-        ///
-        /// `nil` when no form is selected and the group menu is showing.
-        /*public*/ var selectedForm: FeatureForm? {
-            selectedModel?.featureForm
-        }
-        
         // MARK: Internal members
         
         /// Initializes a model for the view, creating a `FeatureFormGroup` with the provided
@@ -303,6 +266,23 @@ extension FeatureFormView {
             }
         }
         
+        /// Sets the geometry status for the provided feature.
+        ///
+        /// When ``FeatureFormView/GeometryStatus/invalid`` or
+        /// ``FeatureFormView/GeometryStatus/valid`` are provided, the component
+        /// considers the feature edited. If `.none`, the component considers the feature
+        /// not-edited.
+        /// - Parameters:
+        ///   - status: The status of the in-memory feature's geometry.
+        ///   - id: The global ID of the feature to update the geometry status for.
+        /// - Since: 300.3
+        func setGeometryStatus(
+            _ status: GeometryStatus?,
+            for id: UUID
+        ) {
+            formModel(id: id)?.geometryStatus = status
+        }
+        
         /// Reports the total error count for a feature form with a underlying feature with a
         /// matching global ID.
         ///
@@ -338,6 +318,17 @@ extension FeatureFormView {
         
         /// An error thrown when finishing edits.
         var finishEditsError: (any Error)?
+        
+        /// The forms being edited in the underlying `FeatureFormGroup`.
+        var forms: [FeatureForm] {
+            formModels
+                .values
+                .filter { model in
+                    !model.createdViaUtilityAssociation
+                    || model.hasAttributeOrGeometryEdits
+                }
+                .map(\.featureForm)
+        }
         
         /// A Boolean value indicating if the group has any forms with edits.
         var groupHasEdits: Bool {
@@ -377,6 +368,13 @@ extension FeatureFormView {
         /// ``FeatureFormView/onFormEditingEvent(perform:)``.
         @diagnose(DeprecatedDeclaration, as: ignored)
         var onFormEditingEventAction: ((EditingEvent) -> Void)?
+        
+        /// The form selected in the component.
+        ///
+        /// `nil` when no form is selected and the group menu is showing.
+        var selectedForm: FeatureForm? {
+            selectedModel?.featureForm
+        }
         
         /// The model for the selected form.
         var selectedModel: FormModel? {
