@@ -16,7 +16,9 @@ public extension FeatureFormView {
     /// Describes the status of the geometry on a `FeatureForm`'s underlying feature.
     /// - Since: 300.3
     enum GeometryStatus {
+        /// The feature's geometry is invalid.
         case invalid
+        /// The feature's geometry is valid.
         case valid
     }
 }

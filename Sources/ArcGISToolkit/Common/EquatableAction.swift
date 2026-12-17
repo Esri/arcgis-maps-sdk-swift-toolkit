@@ -1,4 +1,4 @@
-// Copyright 2025 Esri
+// Copyright 2026 Esri
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -12,18 +12,23 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import ArcGIS
-import SwiftUI
+import UniformTypeIdentifiers
 
-/// A preference key that specifies the feature form currently presented in the `FeatureFormView` navigation stack.
-struct PresentedFeatureFormPreferenceKey: PreferenceKey {
-    static let defaultValue: EquatableObject<EmbeddedFeatureFormViewModel>? = nil
+/// An equatable wrapper for a closure.
+///
+/// Equality is determined by an identifier created at initialization.
+struct EquatableAction<T>: Equatable {
+    let action: (T) -> Void
+    let id = UUID()
     
-    static func reduce(
-        value: inout EquatableObject<EmbeddedFeatureFormViewModel>?,
-        nextValue: () -> EquatableObject<EmbeddedFeatureFormViewModel>?
-    ) {
-        guard let nextValue = nextValue() else { return }
-        value = nextValue
+    init(_ action: @escaping (T) -> Void) {
+        self.action = action
+    }
+    
+    static func == (
+        lhs: borrowing EquatableAction<T>,
+        rhs: borrowing EquatableAction<T>
+    ) -> Bool {
+        lhs.id == rhs.id
     }
 }
