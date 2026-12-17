@@ -37,6 +37,7 @@ public extension MapView {
 }
 
 /// A view that adds the feature editor component to a `MapView`.
+@available(visionOS, unavailable)
 private struct FeatureEditorMapView: View {
     /// A binding to the feature to edit.
     @Binding var feature: ArcGISFeature?
@@ -50,8 +51,6 @@ private struct FeatureEditorMapView: View {
     
     /// The horizontal size class of the environment.
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    /// The vertical size class of the environment.
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
     
     /// The height of the map view's attribution bar.
     @State private var attributionBarHeight = 0.0
@@ -59,6 +58,8 @@ private struct FeatureEditorMapView: View {
     @State private var mapFrame = CGRect.zero
     /// The global frame of the feature editor toolbar.
     @State private var toolbarFrame = CGRect.zero
+    /// The orientation of the feature editor toolbar.
+    @State private var toolbarOrientation: Axis?
     
     /// The insets to apply to the map view's content to avoid the inspector
     /// and toolbar.
@@ -81,9 +82,9 @@ private struct FeatureEditorMapView: View {
         case .stopped:
             model.supportsAddingFeatures
         }
-        if toolbarIsPresented {
+        if toolbarIsPresented, let toolbarOrientation {
             let mapToolbarIntersection = mapFrame.intersection(toolbarFrame)
-            switch toolbarStyle {
+            switch toolbarOrientation {
             case .horizontal:
                 insets.top = mapToolbarIntersection.height
             case .vertical:
@@ -92,12 +93,6 @@ private struct FeatureEditorMapView: View {
         }
         
         return insets
-    }
-    
-    /// The style to use for the toolbar, taking into account the current
-    /// environment.
-    var toolbarStyle: FeatureEditorToolbar.Style {
-        verticalSizeClass == .compact ? .horizontal : .vertical
     }
     
     var body: some View {
@@ -116,7 +111,10 @@ private struct FeatureEditorMapView: View {
             mapFrame = newFrame
         }
         .overlay(alignment: .topTrailing) {
-            FeatureEditorToolbar(style: toolbarStyle)
+            FeatureEditorToolbar()
+                .onPreferenceChange(FeatureEditorToolbar.OrientationPreferenceKey.self) {
+                    toolbarOrientation = $0
+                }
                 .padding()
                 .onGeometryChange(for: CGRect.self) { geometry in
                     geometry.frame(in: .global)

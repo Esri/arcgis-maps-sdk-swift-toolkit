@@ -27,15 +27,24 @@ struct ToolPicker: View {
             comment: "A label for a control to pick a geometry editor tool."
         )
         let availableTools = model.availableTools
-        Menu(title, systemImage: model.selectedTool.systemImage) {
+        let isDisabled = availableTools.count < 2
+        Menu {
             Picker(title, selection: $model.selectedTool) {
                 ForEach(availableTools, id: \.self) { tool in
                     Label(tool.label, systemImage: tool.systemImage)
                 }
             }
+            .pickerStyle(.inline)
+        } label: {
+            Label(title, systemImage: model.selectedTool.systemImage)
+                .featureEditorToolbarControlPadding()
+                .foregroundStyle(
+                    isDisabled ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint)
+                )
         }
+        .buttonStyle(.plain)
         .accessibilityIdentifier("Tool")
-        .disabled(availableTools.count < 2)
+        .disabled(isDisabled)
         .animation(.default, value: model.selectedTool)
     }
 }
