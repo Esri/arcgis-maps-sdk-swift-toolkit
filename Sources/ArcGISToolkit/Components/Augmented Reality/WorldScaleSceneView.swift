@@ -486,7 +486,8 @@ public extension WorldScaleSceneView {
     }
 
     /// Binds the presentation of the calibration view to the given Boolean value.
-    /// The built-in calibration button is hidden by default when a binding is supplied.
+    /// Use this modifier to present the calibration view with a custom button. The
+    /// built-in calibration button is hidden by default when a binding is supplied.
     /// - Parameter isPresented: A binding that controls whether the calibration view is shown.
     func calibrationViewPresented(_ isPresented: Binding<Bool>) -> Self {
         var copy = self
