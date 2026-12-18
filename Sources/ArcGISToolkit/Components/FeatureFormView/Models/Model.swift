@@ -19,7 +19,6 @@ internal import os
 
 extension FeatureFormView {
     /// A model for the ``FeatureFormView`` component.
-    /// - Since: 300.3
     @MainActor @Observable
     final class Model {
         // MARK: Internal members
