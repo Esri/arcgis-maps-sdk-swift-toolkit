@@ -74,16 +74,16 @@ import UniformTypeIdentifiers
 ///
 /// - Since: 200.4
 public struct FeatureFormView: View {
-    /// <#Description#>
+    /// The geometry statuses of the forms in the component.
     private let geometryStatuses: [UUID: GeometryStatus]
-    /// <#Description#>
+    /// A Boolean value indicating whether the component is presented.
     private let isPresented: Binding<Bool>?
-    /// <#Description#>
+    /// A set containing the features to be edited.
     private let set: SharedTemplateFeatureCreationSet?
     
     /// The feature form view customization options to allow clients.
     private var customization: Customization?
-    /// <#Description#>
+    /// The forms to be edited.
     @Binding private var forms: [FeatureForm]
     /// The component's main model.
     @State private var model: Model
@@ -94,7 +94,9 @@ public struct FeatureFormView: View {
     /// The user-provided closure to perform when a ``EditingEvent`` occurs.
     @diagnose(DeprecatedDeclaration, as: ignored)
     var onFormEditingEventAction: EquatableAction<FeatureFormView.EditingEvent>?
-    /// <#Description#>
+    /// The form selected in the view.
+    ///
+    /// When `nil`, no form is selected and the group menu is visible.
     private var selection: Binding<FeatureForm?>?
     /// The visibility of validation errors in the form(s).
     private var validationErrorVisibility = ValidationErrorVisibility.automatic
@@ -134,7 +136,7 @@ public struct FeatureFormView: View {
     
     /// Initializes a Feature Form View.
     /// - Parameters:
-    ///   - set: A shared template feature creation set containing features to edit.
+    ///   - set: A set containing the features to be edited.
     ///   - isPresented: A Boolean value indicating if the view is presented.
     ///   - selection: The form selected in the view.
     ///   - geometryStatuses: The geometry statuses of the underlying features of forms in the
