@@ -50,9 +50,9 @@ struct FeatureEditorToolbar: View {
                             "Geometry edits will be lost.",
                             bundle: .toolkitModule,
                             comment: """
-                            A message explaining that unsaved geometry edits will be \ 
-                            lost if the user dismisses geometry construction.
-                            """
+                                A message explaining that unsaved geometry edits will be \ 
+                                lost if the user dismisses geometry construction.
+                                """
                         )
                     }
                     .sheet(isPresented: $geometryEditorModel.snapSettingsAreBeingModified) {
@@ -65,7 +65,7 @@ struct FeatureEditorToolbar: View {
                     Label(
                         LocalizedStringResource(
                             "Add Features",
-                            bundle: .toolkitModule,
+                            bundle: .toolkit,
                             comment: "A label for a button to show a feature template picker."
                         ),
                         systemImage: "plus"
@@ -87,6 +87,7 @@ struct FeatureEditorToolbar: View {
     
     /// The toolbar's content that adapts its layout based on available space.
     private var adaptiveToolbar: some View {
+        // Needed for 'controls' and 'addingControls' to sync their glass tint.
         GlassEffectContainer(spacing: 0) {
             ViewThatFits {
                 VStack {
@@ -129,16 +130,19 @@ struct FeatureEditorToolbar: View {
                     Label(
                         LocalizedStringResource(
                             "Editing Controls",
-                            bundle: .toolkitModule,
+                            bundle: .toolkit,
                             comment: "A label for a menu containing controls for the feature editor."
                         ),
                         systemImage: "ellipsis"
                     )
                     .featureEditorToolbarControlPadding()
-                    .foregroundStyle(.tint)
                     .toolbarStyle()
                 }
+#if targetEnvironment(macCatalyst)
+                // Needed for Mac Catalyst to respect label sizing and hitbox padding.
                 .buttonStyle(.plain)
+                .foregroundStyle(.tint)
+#endif
             }
         }
     }
@@ -160,7 +164,7 @@ struct FeatureEditorToolbar: View {
             Label(
                 LocalizedStringResource(
                     "Save",
-                    bundle: .toolkitModule,
+                    bundle: .toolkit,
                     comment: "A button to save the new features created from the selected template."
                 ),
                 systemImage: "checkmark"
@@ -368,7 +372,6 @@ private extension View {
             .labelStyle(.iconOnly)
             .font(.title2)
             .buttonStyle(.borderless)
-            .menuIndicator(.hidden)
             .padding(10)
             .toolbarBackground()
     }
@@ -378,7 +381,7 @@ private extension View {
     @ViewBuilder
     private func toolbarBackground() -> some View {
         if #available(iOS 26, *) {
-            self.glassEffect()
+            self.glassEffect(.regular.interactive(true))
                 .background {
                     // Prevents interaction from passing through the toolbar's glass background.
                     Color.clear

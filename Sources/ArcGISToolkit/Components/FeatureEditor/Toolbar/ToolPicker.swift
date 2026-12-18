@@ -38,11 +38,14 @@ struct ToolPicker: View {
         } label: {
             Label(title, systemImage: model.selectedTool.systemImage)
                 .featureEditorToolbarControlPadding()
-                .foregroundStyle(
-                    isDisabled ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint)
-                )
         }
+#if targetEnvironment(macCatalyst)
+        // Needed for Mac Catalyst to respect label sizing and hitbox padding.
         .buttonStyle(.plain)
+        .foregroundStyle(
+            isDisabled ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint)
+        )
+#endif
         .accessibilityIdentifier("Tool")
         .disabled(isDisabled)
         .animation(.default, value: model.selectedTool)
