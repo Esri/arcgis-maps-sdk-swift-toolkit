@@ -222,7 +222,7 @@ public struct FeatureFormView: View {
                     model.select(form)
                 }
             }
-            .onChange(of: set != nil ? ObjectIdentifier(set!) : nil) {
+            .onChange(of: set?.id) {
                 if let set {
                     model = .init(featureCreationSet: set)
                 } else {
@@ -523,4 +523,9 @@ private extension FeatureFormView {
         additions.forEach(addition)
         deletions.forEach(deletion)
     }
+}
+
+private extension SharedTemplateFeatureCreationSet {
+    /// The object identifier of the set.
+    var id: ObjectIdentifier { .init(self) }
 }
