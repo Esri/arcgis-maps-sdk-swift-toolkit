@@ -223,10 +223,10 @@ public struct FeatureFormView: View {
                 }
             }
             .onChange(of: set?.id) {
-                if let set {
-                    model = .init(featureCreationSet: set)
+                model = if let set {
+                     .init(featureCreationSet: set)
                 } else {
-                    model = .init()!
+                    .init()!
                 }
             }
             .onChange(of: validationErrorVisibility) {
