@@ -17,23 +17,11 @@ import SwiftUI
 
 /// A toolbar for the feature editor containing controls for performing common
 /// geometry editor actions.
+@available(visionOS, unavailable)
 struct FeatureEditorToolbar: View {
-    /// A style that determines the appearance and layout of the toolbar.
-    enum Style {
-        /// Displays the toolbar in a styled horizontal layout.
-        case horizontal
-        /// Displays the toolbar in a styled vertical layout.
-        case vertical
-    }
-    /// The style to apply to the toolbar's controls.
-    let style: Style
-    
     /// The spacing to apply between the controls in the stacks.
     /// This is hardcoded to match the system styling for toolbar groups on iOS.
-    private var stackSpacing: Double { 30 }
-    /// The padding to apply to the long edges of the stacks containing the controls.
-    /// This is hardcoded to match the system styling for toolbar groups on iOS.
-    private var stackEdgePadding: Double { 5 }
+    private var stackSpacing: Double { 20 }
     
     /// The model for the feature editor.
     @Environment(FeatureEditorModel.self) private var model
@@ -44,53 +32,47 @@ struct FeatureEditorToolbar: View {
     var body: some View {
         Group {
             switch model.state {
-            case .adding where model.geometryEditorModel.isStarted,
-                    .editing where model.geometryEditorModel.isStarted:
-                switch style {
-                case .vertical:
-                    VStack {
-                        if model.state == .adding {
-                            VStack(spacing: stackSpacing) {
-                                addingControls
-                            }
-                            .padding(.vertical, stackEdgePadding)
-                            .toolbarStyle(style)
-                        }
-                        
-                        VStack(spacing: stackSpacing) {
-                            controls
-                        }
-                        .padding(.vertical, stackEdgePadding)
-                        .toolbarStyle(style)
+            case .adding where model.geometryEditorModel.isStarted:
+                @Bindable var geometryEditorModel = model.geometryEditorModel
+                
+                adaptiveToolbar
+                    .alert(
+                        Text(
+                            "Discard Edits?",
+                            bundle: .toolkitModule,
+                            comment: "A question asking if the user would like to discard their unsaved edits."
+                        ),
+                        isPresented: $discardEditsAlertIsPresented
+                    ) {
+                        Button.discard(action: model.featureAddingModel.cancelConstruction)
+                    } message: {
+                        Text(
+                            "Geometry edits will be lost.",
+                            bundle: .toolkitModule,
+                            comment: """
+                                A message explaining that unsaved geometry edits will be \ 
+                                lost if the user dismisses geometry construction.
+                                """
+                        )
                     }
-                case .horizontal:
-                    HStack {
-                        HStack(spacing: stackSpacing) {
-                            controls
-                        }
-                        .padding(.horizontal, stackEdgePadding)
-                        .toolbarStyle(style)
-                        
-                        if model.state == .adding {
-                            HStack(spacing: stackSpacing) {
-                                addingControls
-                            }
-                            .padding(.horizontal, stackEdgePadding)
-                            .toolbarStyle(style)
-                        }
+                    .sheet(isPresented: $geometryEditorModel.snapSettingsAreBeingModified) {
+                        SnapSettingsView(settings: geometryEditorModel.geometryEditor.snapSettings)
                     }
-                }
+            case .editing where model.geometryEditorModel.isStarted:
+                adaptiveToolbar
             case .stopped where model.supportsAddingFeatures:
-                Button(
-                    LocalizedStringResource(
-                        "Add Features",
-                        bundle: .toolkitModule,
-                        comment: "A label for a button to show a feature template picker."
-                    ),
-                    systemImage: "plus",
-                    action: model.startAddingFeatures
-                )
-                .toolbarStyle(style)
+                Button(action: model.startAddingFeatures) {
+                    Label(
+                        LocalizedStringResource(
+                            "Add Features",
+                            bundle: .toolkit,
+                            comment: "A label for a button to show a feature template picker."
+                        ),
+                        systemImage: "plus"
+                    )
+                    .featureEditorToolbarControlPadding()
+                }
+                .toolbarStyle()
             default:
                 // No controls.
                 EmptyView()
@@ -103,6 +85,68 @@ struct FeatureEditorToolbar: View {
         .accessibilityIdentifier("Feature Editor Toolbar")
     }
     
+    /// The toolbar's content that adapts its layout based on available space.
+    private var adaptiveToolbar: some View {
+        // Needed for 'controls' and 'addingControls' to sync their glass tint.
+        GlassEffectContainer(spacing: 0) {
+            ViewThatFits {
+                VStack {
+                    if model.state == .adding {
+                        VStack(spacing: stackSpacing) {
+                            addingControls
+                        }
+                        .toolbarStyle(.vertical)
+                    }
+                    
+                    VStack(spacing: stackSpacing) {
+                        controls
+                    }
+                    .toolbarStyle(.vertical)
+                }
+                .preference(key: OrientationPreferenceKey.self, value: .vertical)
+                
+                HStack {
+                    HStack(spacing: stackSpacing) {
+                        controls
+                    }
+                    .toolbarStyle(.horizontal)
+                    
+                    if model.state == .adding {
+                        HStack(spacing: stackSpacing) {
+                            addingControls
+                        }
+                        .toolbarStyle(.horizontal)
+                    }
+                }
+                .preference(key: OrientationPreferenceKey.self, value: .horizontal)
+                
+                Menu {
+                    if model.state == .adding {
+                        addingControls
+                        Divider()
+                    }
+                    controls
+                } label: {
+                    Label(
+                        LocalizedStringResource(
+                            "Editing Controls",
+                            bundle: .toolkit,
+                            comment: "A label for a menu containing controls for the feature editor."
+                        ),
+                        systemImage: "ellipsis"
+                    )
+                    .featureEditorToolbarControlPadding()
+                    .toolbarStyle()
+                }
+#if targetEnvironment(macCatalyst)
+                // Needed for Mac Catalyst to respect label sizing and hitbox padding.
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
+#endif
+            }
+        }
+    }
+    
     /// The control views for the toolbar.
     @ViewBuilder private var controls: some View {
         let geometryEditorModel = model.geometryEditorModel
@@ -111,68 +155,73 @@ struct FeatureEditorToolbar: View {
         DeleteButton(geometryEditor: geometryEditor)
         UndoButton(model: geometryEditorModel)
         RedoButton(geometryEditor: geometryEditor)
-        SnapSettingsButton(
-            model: geometryEditorModel,
-            shouldPresentSnapSettings: model.state == .adding
-        )
+        SnapSettingsButton(model: geometryEditorModel)
     }
     
     /// The controls for completing or cancelling feature addition.
     @ViewBuilder private var addingControls: some View {
-        Button(
-            LocalizedStringResource(
-                "Save",
-                bundle: .toolkitModule,
-                comment: "A button to save the new features created from the selected template."
-            ),
-            systemImage: "checkmark",
-            action: model.featureAddingModel.saveConstructedGeometry
-        )
+        Button(action: model.featureAddingModel.saveConstructedGeometry) {
+            Label(
+                LocalizedStringResource(
+                    "Save",
+                    bundle: .toolkit,
+                    comment: "A button to save the new features created from the selected template."
+                ),
+                systemImage: "checkmark"
+            )
+            .featureEditorToolbarControlPadding()
+        }
         .disabled(model.geometryEditorModel.geometry?.sketchIsValid == false)
         
-        Group {
-            if #available(anyAppleOS 26, *) {
-                Button(role: .cancel, action: cancelConstruction)
-            } else {
-                Button(
-                    LocalizedStringResource.cancel,
-                    systemImage: "trash",
-                    action: cancelConstruction
-                )
+        if #available(anyAppleOS 26, *) {
+            Button(role: .cancel, action: cancelConstruction) {
+                Label(LocalizedStringResource.cancel, systemImage: "xmark")
+                    .featureEditorToolbarControlPadding()
             }
-        }
-        .confirmationDialog(
-            Text(
-                "Discard Edits?",
-                bundle: .toolkitModule,
-                comment: "A question asking if the user would like to discard their unsaved edits."
-            ),
-            isPresented: $discardEditsAlertIsPresented
-        ) {
-            Button.discard(action: model.featureAddingModel.cancelConstruction)
-        } message: {
-            Text(
-                "Geometry edits will be lost.",
-                bundle: .toolkitModule,
-                comment: """
-                    A message explaining that unsaved geometry edits will be \ 
-                    lost if the user dismisses geometry construction.
-                    """
-            )
+        } else {
+            Button(action: cancelConstruction) {
+                Label(LocalizedStringResource.cancel, systemImage: "trash")
+                    .featureEditorToolbarControlPadding()
+            }
         }
     }
 }
 
-private extension FeatureEditorToolbar {
+@available(visionOS, unavailable)
+extension FeatureEditorToolbar {
+    /// The orientation of the feature editor toolbar.
+    struct OrientationPreferenceKey: PreferenceKey {
+        static func reduce(value: inout Axis?, nextValue: () -> Axis?) {
+            value = nextValue()
+        }
+    }
+    
     /// Cancels geometry construction.
     ///
-    /// If a geometry has already been constructed, a confirmation dialog is
-    /// presented.
-    func cancelConstruction() {
+    /// If a geometry has already been constructed, an alert is presented.
+    private func cancelConstruction() {
         if model.geometryEditorModel.hasGeometryEdits {
             discardEditsAlertIsPresented = true
         } else {
             model.featureAddingModel.cancelConstruction()
+        }
+    }
+}
+
+/// A wrapper that allows `SwiftUI.GlassEffectContainer` to be used with iOS 18.
+/// - Note: This can be removed once iOS 26 is the minimum supported version.
+@available(visionOS, unavailable)
+private struct GlassEffectContainer<Content: View>: View {
+    /// The spacing for the container.
+    let spacing: CGFloat?
+    /// The content to display in the container.
+    @ContentBuilder var content: () -> Content
+    
+    var body: some View {
+        if #available(iOS 26, *) {
+            SwiftUI.GlassEffectContainer(spacing: spacing, content: content)
+        } else {
+            content()
         }
     }
 }
@@ -188,15 +237,17 @@ private struct DeleteButton: View {
     @State private var canDeleteSelectedElement = false
     
     var body: some View {
-        Button(
-            LocalizedStringResource(
-                "Delete Selected Element",
-                bundle: .toolkit,
-                comment: "A label for a button to delete the selected geometry editor element."
-            ),
-            systemImage: "circle.badge.minus",
-            action: geometryEditor.deleteSelectedElement
-        )
+        Button(action: geometryEditor.deleteSelectedElement) {
+            Label(
+                LocalizedStringResource(
+                    "Delete Selected Element",
+                    bundle: .toolkit,
+                    comment: "A label for a button to delete the selected geometry editor element."
+                ),
+                systemImage: "circle.badge.minus"
+            )
+            .featureEditorToolbarControlPadding()
+        }
         .disabled(!canDeleteSelectedElement)
         .task(id: ObjectIdentifier(geometryEditor)) {
             for await selectedElement in geometryEditor.$selectedElement {
@@ -215,15 +266,17 @@ private struct RedoButton: View {
     @State private var canRedo = false
     
     var body: some View {
-        Button(
-            LocalizedStringResource(
-                "Redo",
-                bundle: .toolkit,
-                comment: "A label for a button to redo the last undone geometry editor action."
-            ),
-            systemImage: "arrow.uturn.forward",
-            action: geometryEditor.redo
-        )
+        Button(action: geometryEditor.redo) {
+            Label(
+                LocalizedStringResource(
+                    "Redo",
+                    bundle: .toolkit,
+                    comment: "A label for a button to redo the last undone geometry editor action."
+                ),
+                systemImage: "arrow.uturn.forward"
+            )
+            .featureEditorToolbarControlPadding()
+        }
         .disabled(!canRedo)
         .task(id: ObjectIdentifier(geometryEditor)) {
             for await canRedo in geometryEditor.$canRedo {
@@ -239,15 +292,17 @@ private struct UndoButton: View {
     let model: GeometryEditorModel
     
     var body: some View {
-        Button(
-            LocalizedStringResource(
-                "Undo",
-                bundle: .toolkit,
-                comment: "A label for a button to undo the last geometry editor action."
-            ),
-            systemImage: "arrow.uturn.backward",
-            action: model.geometryEditor.undo
-        )
+        Button(action: model.geometryEditor.undo) {
+            Label(
+                LocalizedStringResource(
+                    "Undo",
+                    bundle: .toolkit,
+                    comment: "A label for a button to undo the last geometry editor action."
+                ),
+                systemImage: "arrow.uturn.backward"
+            )
+            .featureEditorToolbarControlPadding()
+        }
         .disabled(!model.canUndo)
     }
 }
@@ -255,33 +310,22 @@ private struct UndoButton: View {
 /// A button for presenting a settings view for configuring snapping.
 private struct SnapSettingsButton: View {
     /// The geometry editor model used by this button.
-    @Bindable var model: GeometryEditorModel
-    /// A Boolean value indicating whether this button is
-    /// responsible for presenting snap settings.
-    let shouldPresentSnapSettings: Bool
+    let model: GeometryEditorModel
     
     var body: some View {
-        let button = Button(
-            LocalizedStringResource(
-                "Snap Settings",
-                bundle: .toolkit,
-                comment: "A label for a button to show settings for configuring snapping."
-            ),
-            systemImage: "gear"
-        ) {
+        Button {
             model.syncSnapSourceSettings()
             model.snapSettingsAreBeingModified = true
-        }
-        if shouldPresentSnapSettings {
-            button
-                /// This sheet modifier only applies to the feature adding
-                /// workflow.
-                .sheet(isPresented: $model.snapSettingsAreBeingModified) {
-                    SnapSettingsView(settings: model.geometryEditor.snapSettings)
-                        .environment(\.font, nil)
-                }
-        } else {
-            button
+        } label: {
+            Label(
+                LocalizedStringResource(
+                    "Snap Settings",
+                    bundle: .toolkit,
+                    comment: "A label for a button to show settings for configuring snapping."
+                ),
+                systemImage: "gear"
+            )
+            .featureEditorToolbarControlPadding()
         }
     }
 }
@@ -299,31 +343,56 @@ private extension CGFloat {
     }
 }
 
+extension View {
+    /// Applies the padding used by the feature editor toolbar controls to
+    /// increase label hitboxes.
+    func featureEditorToolbarControlPadding() -> some View {
+        self.padding(5)
+            .contentShape(.rect)
+    }
+}
+
+@available(visionOS, unavailable)
 private extension View {
     /// Applies the shared styling used by the feature editor toolbar and its
     /// controls.
-    /// - Parameter style: The style of the toolbar.
+    /// - Parameter orientation: The orientation of the toolbar's controls or
+    /// `nil` for a standalone control.
     @ViewBuilder
-    func toolbarStyle(_ style: FeatureEditorToolbar.Style) -> some View {
-        // glassEffect is not used because it bases its background color on the content behind it,
-        // but the ToolPicker does not, causing the color to jump when the picker menu closes.
+    func toolbarStyle(_ orientation: Axis? = nil) -> some View {
         self.fixedSize()
             .frame(
-                width: style == .vertical ? .minToolbarDiameter : nil,
-                height: style == .horizontal ? .minToolbarDiameter : nil
+                width: orientation == .horizontal ? nil : .minToolbarDiameter,
+                height: orientation == .vertical ? nil : .minToolbarDiameter
             )
             .frame(
-                minWidth: style == .horizontal ? .minToolbarDiameter : nil,
-                minHeight: style == .vertical ? .minToolbarDiameter : nil
+                minWidth: orientation == .horizontal ? .minToolbarDiameter : nil,
+                minHeight: orientation == .vertical ? .minToolbarDiameter : nil
             )
             .labelStyle(.iconOnly)
             .font(.title2)
             .buttonStyle(.borderless)
-            .menuIndicator(.hidden)
             .padding(10)
-            .background(.regularMaterial)
-            .clipShape(.capsule)
-            .shadow(radius: 1)
-            .allowsHitTesting(true)
+            .toolbarBackground()
+    }
+    
+    /// Applies the background styling used by the feature editor toolbar.
+    /// - Note: This can be inlined once iOS 26 is the minimum supported version.
+    @ViewBuilder
+    private func toolbarBackground() -> some View {
+        if #available(iOS 26, *) {
+            self.glassEffect(.regular.interactive(true))
+                .background {
+                    // Prevents interaction from passing through the toolbar's glass background.
+                    Color.clear
+                        .contentShape(.capsule)
+                        .accessibilityHidden(true)
+                }
+        } else {
+            self.background(.regularMaterial)
+                .clipShape(.capsule)
+                .shadow(radius: 1)
+                .allowsHitTesting(true)
+        }
     }
 }

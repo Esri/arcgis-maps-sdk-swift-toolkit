@@ -27,15 +27,27 @@ struct ToolPicker: View {
             comment: "A label for a control to pick a geometry editor tool."
         )
         let availableTools = model.availableTools
-        Menu(title, systemImage: model.selectedTool.systemImage) {
+        let isDisabled = availableTools.count < 2
+        Menu {
             Picker(title, selection: $model.selectedTool) {
                 ForEach(availableTools, id: \.self) { tool in
                     Label(tool.label, systemImage: tool.systemImage)
                 }
             }
+            .pickerStyle(.inline)
+        } label: {
+            Label(title, systemImage: model.selectedTool.systemImage)
+                .featureEditorToolbarControlPadding()
         }
+#if targetEnvironment(macCatalyst)
+        // Needed for Mac Catalyst to respect label sizing and hitbox padding.
+        .buttonStyle(.plain)
+        .foregroundStyle(
+            isDisabled ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint)
+        )
+#endif
         .accessibilityIdentifier("Tool")
-        .disabled(availableTools.count < 2)
+        .disabled(isDisabled)
         .animation(.default, value: model.selectedTool)
     }
 }
