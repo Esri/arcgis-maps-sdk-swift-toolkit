@@ -142,7 +142,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
                 interfaceOrientation: $interfaceOrientation,
                 provider: provider,
                 cameraController: cameraController,
-                isCalibrating: $isCalibrating,
+                isCalibrating: calibrationPresentation,
                 isCoaching: $isCoaching,
                 isLocalized: $isLocalized,
                 localizationOffset: $localizationOffset,
@@ -156,7 +156,7 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
                 interfaceOrientation: $interfaceOrientation,
                 provider: defaultProviderStore.provider,
                 cameraController: cameraController,
-                isCalibrating: $isCalibrating,
+                isCalibrating: calibrationPresentation,
                 isCoaching: $isCoaching,
                 isLocalized: $isLocalized,
                 localizationOffset: $localizationOffset,
@@ -174,8 +174,14 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
     
     /// The alignment of the calibration button.
     private(set) var calibrationButtonAlignment: Alignment = .bottom
-    /// A Boolean value that indicates whether the calibration view is hidden.
-    private(set) var calibrationViewIsHidden = false
+    /// An explicit visibility choice for the built-in calibration button.
+    private var calibrationButtonHiddenOverride: Bool?
+    /// Whether the built-in calibration button is hidden.
+    var isBuiltInCalibrationButtonHidden: Bool {
+        calibrationButtonHiddenOverride ?? (externalCalibrationPresentation != nil)
+    }
+    /// An optional binding that controls presentation of the calibration view.
+    private var externalCalibrationPresentation: Binding<Bool>?
     /// The clipping distance of the scene view.
     private(set) var clippingDistance: Double?
     
@@ -192,6 +198,10 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
     @State private var calibration = Calibration()
     /// A Boolean value that indicates if the user is calibrating.
     @State private var isCalibrating = false
+    /// Uses the caller's presentation state, or the built-in state when none is supplied.
+    var calibrationPresentation: Binding<Bool> {
+        externalCalibrationPresentation ?? $isCalibrating
+    }
     /// A Boolean value that indicates whether the coaching overlay view is
     /// active.
     @State private var isCoaching = false
@@ -282,10 +292,10 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
         }
         .ignoresSafeArea(.container, edges: [.horizontal, .bottom])
         .overlay(alignment: calibrationButtonAlignment) {
-            if !calibrationViewIsHidden && !isCalibrating {
+            if !isBuiltInCalibrationButtonHidden && !calibrationPresentation.wrappedValue {
                 Button {
                     withAnimation {
-                        isCalibrating = true
+                        calibrationPresentation.wrappedValue = true
                     }
                 } label: {
                     Text(
@@ -303,13 +313,13 @@ public struct WorldScaleSceneView<Provider: WorldTrackingProvider>: View {
             }
         }
         .overlay(alignment: .bottom) {
-            if isCalibrating {
-                CalibrationView(calibration: calibration, isPresented: $isCalibrating)
+            if calibrationPresentation.wrappedValue {
+                CalibrationView(calibration: calibration, isPresented: calibrationPresentation)
                     .padding(.bottom)
             }
         }
         .animation(.default.speed(0.25), value: isLocalized)
-        .onChange(of: isCalibrating) {
+        .onChange(of: calibrationPresentation.wrappedValue) { _, isCalibrating in
             onCalibratingChangedAction?(isCalibrating)
         }
         .onTapGesture { tapPoint in
@@ -465,16 +475,27 @@ extension WorldScaleSceneView.Context {
 @available(macCatalyst, unavailable)
 @available(visionOS, unavailable)
 public extension WorldScaleSceneView {
-    /// Sets the visibility of the calibration view for the AR experience.
-    /// - Parameter hidden: A Boolean value that indicates whether to hide the
-    ///  calibration view.
+    /// Sets the visibility of the built-in calibration button.
+    /// Overrides the default behavior of hiding the button when a presentation
+    /// binding is supplied using ``calibrationViewPresented(_:)``.
+    /// - Parameter hidden: Whether to hide the built-in calibration button.
     func calibrationViewHidden(_ hidden: Bool) -> Self {
         var copy = self
-        copy.calibrationViewIsHidden = hidden
+        copy.calibrationButtonHiddenOverride = hidden
+        return copy
+    }
+
+    /// Binds the presentation of the calibration view to the given Boolean value.
+    /// Use this modifier to present the calibration view with a custom button. The
+    /// built-in calibration button is hidden by default when a binding is supplied.
+    /// - Parameter isPresented: A binding that controls whether the calibration view is shown.
+    func calibrationViewPresented(_ isPresented: Binding<Bool>) -> Self {
+        var copy = self
+        copy.externalCalibrationPresentation = isPresented
         return copy
     }
     
-    /// Sets the alignment of the calibration button.
+    /// Sets the alignment of the built-in calibration button.
     /// - Parameter alignment: The alignment for the calibration button.
     func calibrationButtonAlignment(_ alignment: Alignment) -> Self {
         var copy = self

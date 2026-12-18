@@ -19,20 +19,46 @@ import SwiftUI
 import Testing
 
 @MainActor struct WorldScaleSceneViewTests {
-    @available(*, deprecated)
-    @Test func calibrationViewIsHidden() {
+    @Test func builtInCalibrationButtonVisibility() {
         let view = makeAppleWorldScaleSceneView(mode: .worldTracking)
-        #expect(view.calibrationViewIsHidden == false)
+        #expect(view.isBuiltInCalibrationButtonHidden == false)
         let modifiedView = view.calibrationViewHidden(true)
-        #expect(modifiedView.calibrationViewIsHidden == true)
+        #expect(modifiedView.isBuiltInCalibrationButtonHidden == true)
+        #expect(modifiedView.calibrationViewHidden(false).isBuiltInCalibrationButtonHidden == false)
     }
     
-    @available(*, deprecated)
     @Test func calibrationButtonAlignment() {
         let view = makeAppleWorldScaleSceneView(mode: .worldTracking)
         #expect(view.calibrationButtonAlignment == .bottom)
         let modifiedView = view.calibrationButtonAlignment(.bottomLeading)
         #expect(modifiedView.calibrationButtonAlignment == .bottomLeading)
+    }
+
+    @Test func calibrationViewPresented() {
+        var isPresented = false
+        let binding = Binding(
+            get: { isPresented },
+            set: { isPresented = $0 }
+        )
+        let view = makeAppleWorldScaleSceneView(mode: .worldTracking)
+            .calibrationViewPresented(binding)
+
+        #expect(view.calibrationPresentation.wrappedValue == false)
+        #expect(view.isBuiltInCalibrationButtonHidden == true)
+        #expect(view.calibrationButtonAlignment == .bottom)
+        #expect(view.calibrationViewHidden(false).isBuiltInCalibrationButtonHidden == false)
+        #expect(view.calibrationViewHidden(true).isBuiltInCalibrationButtonHidden == true)
+        #expect(
+            makeAppleWorldScaleSceneView(mode: .worldTracking)
+                .calibrationViewHidden(false)
+                .calibrationViewPresented(binding)
+                .isBuiltInCalibrationButtonHidden == false
+        )
+
+        view.calibrationPresentation.wrappedValue = true
+        #expect(isPresented == true)
+        isPresented = false
+        #expect(view.calibrationPresentation.wrappedValue == false)
     }
 }
 
@@ -60,7 +86,7 @@ private extension WorldScaleSceneViewTests {
     func makeAppleWorldScaleSceneView(
         mode: AppleWorldTracking.Mode
     ) -> WorldScaleSceneView<AppleWorldTracking> {
-        return .init(provider: AppleWorldTracking(mode: .worldTracking)) { context in
+        return .init(provider: AppleWorldTracking(mode: mode)) { context in
             AppleWorldTrackingCameraFeedView(context: context)
         } sceneView: { _ in
             SceneView(scene: Scene())
