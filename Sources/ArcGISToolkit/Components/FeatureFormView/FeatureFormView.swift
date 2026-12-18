@@ -176,9 +176,9 @@ public struct FeatureFormView: View {
                 let allIDs = Set(model.forms.compactMap(\.feature.globalID))
                 let reportedIDs = Set(geometryStatuses.keys)
                 let removals = allIDs.subtracting(reportedIDs)
-                removals.forEach { model.setGeometryStatus(nil, for: $0) }
+                removals.forEach { model.setGeometryStatus(nil, forFeatureWithGlobalID: $0) }
                 for (globalID, status) in geometryStatuses {
-                    model.setGeometryStatus(status, for: globalID)
+                    model.setGeometryStatus(status, forFeatureWithGlobalID: globalID)
                 }
             }
             .onChange(of: model.forms.compactMap(\.feature.globalID)) { oldIDs, newIDs in

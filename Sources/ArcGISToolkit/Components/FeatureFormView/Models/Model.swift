@@ -277,7 +277,7 @@ extension FeatureFormView {
         /// - Since: 300.3
         func setGeometryStatus(
             _ status: GeometryStatus?,
-            for id: UUID
+            forFeatureWithGlobalID id: UUID
         ) {
             formModel(id: id)?.geometryStatus = status
         }
