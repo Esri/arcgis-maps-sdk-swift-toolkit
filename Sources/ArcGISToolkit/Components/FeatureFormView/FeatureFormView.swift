@@ -174,7 +174,7 @@ public struct FeatureFormView: View {
                     }
                 }
             }
-            .onChange(of: geometryStatuses) {
+            .onChange(of: geometryStatuses, initial: true) {
                 let allIDs = Set(model.forms.compactMap(\.feature.globalID))
                 let reportedIDs = Set(geometryStatuses.keys)
                 let removals = allIDs.subtracting(reportedIDs)
