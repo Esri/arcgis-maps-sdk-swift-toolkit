@@ -273,13 +273,13 @@ extension FeatureFormView {
         /// not-edited.
         /// - Parameters:
         ///   - status: The status of the in-memory feature's geometry.
-        ///   - id: The global ID of the feature to update the geometry status for.
+        ///   - globalID: The global ID of the feature to update the geometry status for.
         /// - Since: 300.3
         func setGeometryStatus(
             _ status: GeometryStatus?,
-            forFeatureWithGlobalID id: UUID
+            forFeatureWithGlobalID globalID: UUID
         ) {
-            formModel(id: id)?.geometryStatus = status
+            formModel(id: globalID)?.geometryStatus = status
         }
         
         /// Reports the total error count for a feature form with a underlying feature with a
