@@ -224,7 +224,7 @@ public struct FeatureFormView: View {
             }
             .onChange(of: featureCreationSet?.id) {
                 model = if let featureCreationSet {
-                     .init(featureCreationSet: featureCreationSet)
+                    .init(featureCreationSet: featureCreationSet)
                 } else {
                     .init()!
                 }
