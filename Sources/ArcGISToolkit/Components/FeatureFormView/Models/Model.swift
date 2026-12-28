@@ -175,7 +175,7 @@ extension FeatureFormView {
         func remove(_ form: FeatureForm) {
             guard let id = form.feature.globalID else {
                 Logger.featureFormView.warning(
-                    "The feature cannot be added because the its global ID is not available."
+                    "The feature cannot be removed because its global ID is not available."
                 )
                 return
             }
