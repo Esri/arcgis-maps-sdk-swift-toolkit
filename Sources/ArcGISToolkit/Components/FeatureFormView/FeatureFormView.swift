@@ -79,7 +79,7 @@ public struct FeatureFormView: View {
     /// A Boolean value indicating whether the component is presented.
     private let isPresented: Binding<Bool>?
     /// A set containing the features to be edited.
-    private let set: SharedTemplateFeatureCreationSet?
+    private let featureCreationSet: SharedTemplateFeatureCreationSet?
     
     /// The feature form view customization options to allow clients.
     private var customization: Customization?
@@ -131,29 +131,29 @@ public struct FeatureFormView: View {
         self.geometryStatuses = geometryStatuses
         self.isPresented = isPresented
         self.selection = selection ?? .constant(nil)
-        self.set = nil
+        self.featureCreationSet = nil
     }
     
     /// Initializes a Feature Form View.
     /// - Parameters:
-    ///   - set: A set containing the features to be edited.
+    ///   - featureCreationSet: A set containing the features to be edited.
     ///   - isPresented: A Boolean value indicating if the view is presented.
     ///   - selection: The form selected in the view.
     ///   - geometryStatuses: The geometry statuses of the underlying features of forms in the
     ///   view, keyed by feature global IDs.
     /// - Since: 300.3
     public init(
-        set: SharedTemplateFeatureCreationSet,
+        featureCreationSet: SharedTemplateFeatureCreationSet,
         isPresented: Binding<Bool>? = nil,
         selection: Binding<FeatureForm?>? = nil,
         geometryStatuses: [UUID: GeometryStatus] = [:]
     ) {
         _forms = .constant([])
-        _model = .init(initialValue: .init(featureCreationSet: set))
+        _model = .init(initialValue: .init(featureCreationSet: featureCreationSet))
         self.geometryStatuses = geometryStatuses
         self.isPresented = isPresented
         self.selection = selection ?? .constant(nil)
-        self.set = set
+        self.featureCreationSet = featureCreationSet
     }
     
     public var body: some View {
@@ -184,7 +184,7 @@ public struct FeatureFormView: View {
                 }
             }
             .onChange(of: model.forms.compactMap(\.feature.globalID)) { oldIDs, newIDs in
-                guard set == nil else {
+                guard featureCreationSet == nil else {
                     // When the view is initialized with a feature creation set,
                     // `model.forms` will still be populated but there is no
                     // need to sync changes in this property back to the binding.
@@ -222,9 +222,9 @@ public struct FeatureFormView: View {
                     model.select(form)
                 }
             }
-            .onChange(of: set?.id) {
-                model = if let set {
-                     .init(featureCreationSet: set)
+            .onChange(of: featureCreationSet?.id) {
+                model = if let featureCreationSet {
+                     .init(featureCreationSet: featureCreationSet)
                 } else {
                     .init()!
                 }
@@ -289,7 +289,7 @@ public extension FeatureFormView /* Deprecated */ {
         _model = .init(initialValue: .init(forms: [root])!)
         self.geometryStatuses = [:]
         self.isPresented = isPresented
-        self.set = nil
+        self.featureCreationSet = nil
     }
     
     /// Sets the visibility of the save and discard buttons on the form.
