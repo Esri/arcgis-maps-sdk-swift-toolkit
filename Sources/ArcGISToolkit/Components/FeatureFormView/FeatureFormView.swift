@@ -191,8 +191,8 @@ public struct FeatureFormView: View {
                     return
                 }
                 sync(oldIDs, with: newIDs) { addedID in
-                    if let addedForm = model.forms.first(where: { $0.feature.globalID == addedID }) {
-                        guard !forms.contains(where: { $0.feature.globalID == addedID }) else { return }
+                    if let addedForm = model.forms.first(where: { $0.feature.globalID == addedID }),
+                       !forms.contains(where: { $0.feature.globalID == addedID }) {
                         forms.append(addedForm)
                     }
                 } deletion: { deletedID in
