@@ -216,10 +216,14 @@ public struct FeatureFormView: View {
             .onChange(of: onFormEditingEventAction) {
                 model.onFormEditingEventAction = onFormEditingEventAction?.action
             }
-            .onChange(of: (selection?.wrappedValue as? FeatureForm)?.feature.globalID) {
+            .onChange(
+                of: (selection?.wrappedValue as? FeatureForm)?.feature.globalID
+            ) { oldValue, newValue in
                 if let form = selection?.wrappedValue,
                    form.feature.globalID != model.selectedForm?.feature.globalID {
                     model.select(form)
+                } else if oldValue != nil && newValue == nil {
+                    model.clearSelection()
                 }
             }
             .onChange(of: featureCreationSet?.id) {
