@@ -169,7 +169,7 @@ public struct FeatureFormView: View {
                         model.add(addedForm)
                     }
                 } deletion: { deletedID in
-                    if let removedForm = forms.first(where: { $0.feature.globalID == deletedID }) {
+                    if let removedForm = model.forms.first(where: { $0.feature.globalID == deletedID }) {
                         model.remove(removedForm)
                     }
                 }

@@ -186,6 +186,7 @@ extension FeatureFormView {
             
             do {
                 try group.removeForm(form)
+                formModels.removeValue(forKey: id)
             } catch {
                 Logger.featureFormView.error(
                     "Failed to remove form from group. \(error.localizedDescription)"
