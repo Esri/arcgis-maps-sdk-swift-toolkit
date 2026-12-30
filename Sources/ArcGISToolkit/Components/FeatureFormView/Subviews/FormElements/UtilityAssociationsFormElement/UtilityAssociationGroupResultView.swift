@@ -56,6 +56,10 @@ extension FeatureFormView {
         var body: some View {
             List(associationResults, id: \.associatedFeature.globalID) { utilityAssociationResult in
                 mainButton(for: utilityAssociationResult)
+                    .disabled(
+                        groupModel.groupIsFinal
+                        && !groupModel.has(formWithGlobalID: utilityAssociationResult.associatedFeature.globalID!)
+                    )
                     .swipeActions {
                         deleteButton(for: utilityAssociationResult.association)
                     }
@@ -162,5 +166,15 @@ extension FeatureFormView {
                 }
             }
         }
+    }
+}
+
+private extension FeatureFormView.Model {
+    /// Determines whether the model has a form for a feature with the provided global ID.
+    /// - Parameter globalID: The global ID of the feature to be checked.
+    /// - Returns: A Boolean value indicating whether the model has a form for a feature with the
+    /// provided global ID.
+    func has(formWithGlobalID globalID: UUID) -> Bool {
+        forms.compactMap(\.feature.globalID).contains(globalID)
     }
 }
